@@ -132,6 +132,7 @@
   <h1>Cena de gala – Mesas</h1>
   <div class="barra">
     <span id="resumen" style="font-size:13px"></span>
+    <span id="estadoSync" style="font-size:12px"></span>
     <label style="margin:0;color:#fff;font-size:13px">Mesas:
       <input type="number" id="nMesas" min="1" max="60" onchange="cambiarMesas(this.value)">
     </label>
@@ -241,6 +242,7 @@
   <div class="caja">
     <p id="dialogoTexto" style="margin:0;font-size:14px"></p>
     <div id="dialogoNumero" style="display:none;align-items:center;gap:8px;margin-top:10px"><span style="font-weight:600">Mesa</span><input type="text" inputmode="numeric" id="dialogoEntrada" style="flex:1;min-width:0"></div>
+    <div id="dialogoClaveBox" style="display:none;margin-top:10px"><input type="password" id="dialogoClave" placeholder="Clave compartida" style="width:100%"></div>
     <div class="botones">
       <button class="sec" id="dialogoVaciar" title="Vaciar: pasa las personas a Sin mesa" style="display:none">🧹</button><button class="sec" id="dialogoEliminar" title="Eliminar las personas de la mesa" style="display:none;color:#c53030">🗑️</button>
       <button class="sec" id="dialogoNo">Cancelar</button>
@@ -322,7 +324,11 @@ let vistaVisual = false;
 function guardar() {
   estado = sanear(estado);
   try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {}
+  version++;
+  escribirLS(PENDIENTE, '1');
   render();
+  clearTimeout(subidaTimer);
+  subidaTimer = setTimeout(subir, 600);
 }
 
 // Menú de la cabecera (solo se ve en móvil)
@@ -936,10 +942,94 @@ function render() {
   pintarVisual();
 }
 
+// ---------- Sincronización con la hoja de Google ----------
+// La clave se pide una vez por navegador y se guarda solo en este navegador (no en el código)
+const URL_SYNC = 'https://script.google.com/macros/s/AKfycbx4-IIkN4Mfk6iPULwChU_xuaYlqZdSps7fICC6WwJrFwsyp7uRLHBtTtQ44J4yIg/exec';
+const CLAVE_SYNC = 'mcg-clave';
+const PENDIENTE = 'mcg-pendiente';
+let version = 0;
+let subidaTimer = null;
+let subiendo = false;
+
+const leerLS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const escribirLS = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+const estadoSync = (txt, error) => { const el = $('estadoSync'); el.textContent = txt; el.style.color = error ? '#fbd38d' : ''; };
+
+function pedirClaveSync(motivo) {
+  return new Promise(resolve => {
+    $('dialogoTexto').textContent = motivo;
+    const entrada = $('dialogoClave');
+    entrada.value = '';
+    $('dialogoClaveBox').style.display = 'block';
+    $('dialogo').style.display = 'flex';
+    const cerrar = v => {
+      $('dialogo').style.display = 'none';
+      $('dialogoClaveBox').style.display = 'none';
+      $('dialogoSi').onclick = null; $('dialogoNo').onclick = null;
+      resolve(v);
+    };
+    $('dialogoSi').onclick = () => cerrar(entrada.value.trim() || null);
+    $('dialogoNo').onclick = () => cerrar(null);
+    setTimeout(() => entrada.focus(), 50);
+  });
+}
+async function obtenerClave(motivo) {
+  let c = leerLS(CLAVE_SYNC);
+  if (!c) {
+    c = await pedirClaveSync(motivo);
+    if (c) escribirLS(CLAVE_SYNC, c);
+  }
+  return c;
+}
+
+// Sube la copia actual. Si no hay conexión, queda pendiente para la próxima vez.
+async function subir() {
+  const clave = leerLS(CLAVE_SYNC);
+  if (!clave) { estadoSync('Solo en este navegador (sin clave)', true); return; }
+  if (subiendo) return;
+  subiendo = true;
+  const v = version;
+  estadoSync('Guardando…');
+  try {
+    const r = await fetch(URL_SYNC, { method: 'POST', body: JSON.stringify({ clave, datos: estado }) });
+    const d = await r.json();
+    if (d.error) { escribirLS(CLAVE_SYNC, null); estadoSync('Clave incorrecta', true); return; }
+    if (v === version) { escribirLS(PENDIENTE, null); estadoSync('Sincronizado'); }
+    else { subiendo = false; return subir(); } // hubo cambios mientras se subía
+  } catch (e) {
+    escribirLS(PENDIENTE, '1');
+    estadoSync('Sin conexión: se guardará al volver', true);
+  } finally { subiendo = false; }
+}
+
+// Al abrir: si quedó algo sin subir, se sube; si no, se cargan los datos de la hoja
+async function arranque() {
+  const clave = await obtenerClave('Escribe la clave compartida para sincronizar los datos.');
+  if (!clave) return estadoSync('Solo en este navegador (sin clave)', true);
+  if (leerLS(PENDIENTE) === '1') return subir();
+  try {
+    const r = await fetch(`${URL_SYNC}?clave=${encodeURIComponent(clave)}`);
+    const d = await r.json();
+    if (d.error) { escribirLS(CLAVE_SYNC, null); return estadoSync('Clave incorrecta', true); }
+    if (d.datos) {
+      estado = normalizar(d.datos);
+      escribirLS(CLAVE, JSON.stringify(estado));
+      render();
+      estadoSync('Sincronizado');
+    } else {
+      subir(); // la hoja estaba vacía: se sube lo que hay en este navegador
+    }
+  } catch (e) {
+    estadoSync('Sin conexión: datos de este navegador', true);
+  }
+}
+window.addEventListener('online', () => { if (leerLS(PENDIENTE) === '1') subir(); });
+
 // Al cargar, en móvil el panel de alta empieza plegado (después lo controla el usuario)
 if (window.matchMedia('(max-width: 800px)').matches) $('seccionForm').open = false;
 poblarPareja(null);
 render();
+arranque();
 </script>
 </body>
 </html>
