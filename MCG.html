@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a202c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mesas">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjRmYTdlMjgxLWM5MDQtNDgzNC1iMzE3LWUwMGI0YmJkOWVmOAAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoNIO/4qvEJqOCdLToSseRJgAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6NTVlZWQ4YzItODMwYy00YWFiLWJkMzctM2Y5MTEzZGRiZWUxbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaDqqXso9sxmYudJtAKhPUTAAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIHIv6iSdJQxj1l2D9RUbAkT4ihsG0vsmAT1ZUux4UHsxpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2h4llgnBNtcvXnSk6QMxOcfAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFgg6paKH+SZjBVY9Bhs6M0Ydi4MWAsJOKXbtbs50SzAb2NkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo0ZmE3ZTI4MS1jOTA0LTQ4MzQtYjMxNy1lMDBiNGJiZDllZjgvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo5NTgyNzlhOC0wZWVmLTQ2NGItYTI2My1hN2M4ZGMxYTE0OGJyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggci/qJJ0lDGPWXYP1FRsCRPiKGwbS+yYBPVlS7HhQezGiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYILSOFe/jSH94EtQyqqw6R9z0jxfrp/5utuQ+F132xMCUomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYICaSTbUd6pfQlE0jZ82LygX5pYxTIcIJb2w2TGoTkHkhdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEA5ty7SvwE/GG3+timmm/cmC2ixJ4OPBcs9FrgEkYpY65Q6OZJIhwaoh6ArSgh2iWfbypuJ5NKPLKBsb2JbJkLnJTitqgAABBVJREFUeNrt3dGtHCEMBVD6iZTKUlNqSDVph/xGihTp7e6Ar32QC5j1HAE7GFjffvwS4uVYUiAAEgAJgARAQgAkABIACYCEAEgAJAASAAkB0Bdi/9VkA6BX3Pzb5AegF+lgBNBn9DAE0Lt6GALoXT0MAfSuHoYAAgigq3oYAggggAACCCCAAAIIIIAAAggggAACCCCAAALIUgZAAAGknAOgC+9PQVmdFFUEVOo91dRTvyNcCpDLFtVHjKdLAXLNbT0pc7JlxmpePwXQEENZKVo+uvg0NQhQe0NxKVoWnizPAXT0IWUJII80GND72dmPtTYpAuiom4JPCNDHsrOvNoCCR/ddppkDhQHaJRtAAYB2+QZQ3Y/0O6RZyigHaAc2gKoUKuzYppzjfqnUDm8Kyq4Va+5GTUnr6QLk3a6Fnn2+Eu8V2E1b4u0Lq2ApTI//6o/+w7ex8Ff9BdGI5TOA6Mk2tOhhCCCAAKIn09Cih6HOgPb4BhBAANHDUBwgbiIMAQRQR0AXX9Xvn9//EwwB9IqbCpIAqqjnq27uSgKoEKD36ZxnBFBPPZMNjQP0BJ2TjAC6CehpPQcMAdRczzRDUwCd1PO0IYBOAzqv51FDAPXvfuZ0Qkv3oxMCqKie5wy1AvSRn9qy+6nQCT0NcRW5YKurnoud0Jn+bBW5Dg2gu/k8Dejjvxmg68k8ByjilLE6eh4yVOR0s1XknEOAiqQxElDv8evkKFYd0EO/vL2eM53QlY9MAAEEEEARgOr/coDOGwIIIIAAAgig/oBMok2iAQIIIIByAVnKsJRhMdVi6lVAyjmUcygoU1B2taBMSauSVkX1iupvF9Xb1mNbj42FNhYCZGszQA5XAEgn5HgXnZDuByBH3Dlk0yGbDtl0zC9ADhp30LirDlx1AJDLVgBy3ZPrnlw458I5V15uV14CBBBADLn2myF6AAJoAqDhhuq/nQBAYw1FvJoMQAMNpbwXgACaAWiUoaCXkgRoiKGsN1JxV8ZkQx9J0SBARY7yKK6nco+16g9GQwxd3N+eB6jmmVS5ei4aWikT4a7DWYUzfpIARZxuFqrniqGV9Se8k6HzWQKoyT/8u1lKBZSS/XQ9hw11A1SZUbUsARTDqHKWxgH6anaCFrYSF9T6A7oiKTRFAF2W1CZF5kAeCaAbqYl4AIAG1VsBVC47AFnKoMdSxqXsADR6NT6rUCHUkIKyy3mJeIy5BWWVizVzn2dWSetXE8R05cF9VR7vjRd1UtRkZ6p5vZ2pProABBBAAFmeAwgggAACCCCAAAIIIIAAAggggAACCCCAAALIUgZAAAHEED0ANSlABqiPIRkDKO9Ub4DiGckPQK9Ikg2ABEACIAGQEAAJgARAAiABkBAACYAEQAIgIQASp+IPoH4nyUo3W/AAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjRmYTdlMjgxLWM5MDQtNDgzNC1iMzE3LWUwMGI0YmJkOWVmOAAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoNIO/4qvEJqOCdLToSseRJgAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6NTVlZWQ4YzItODMwYy00YWFiLWJkMzctM2Y5MTEzZGRiZWUxbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaDqqXso9sxmYudJtAKhPUTAAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIHIv6iSdJQxj1l2D9RUbAkT4ihsG0vsmAT1ZUux4UHsxpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2h4llgnBNtcvXnSk6QMxOcfAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFgg6paKH+SZjBVY9Bhs6M0Ydi4MWAsJOKXbtbs50SzAb2NkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo0ZmE3ZTI4MS1jOTA0LTQ4MzQtYjMxNy1lMDBiNGJiZDllZjgvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo5NTgyNzlhOC0wZWVmLTQ2NGItYTI2My1hN2M4ZGMxYTE0OGJyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggci/qJJ0lDGPWXYP1FRsCRPiKGwbS+yYBPVlS7HhQezGiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYILSOFe/jSH94EtQyqqw6R9z0jxfrp/5utuQ+F132xMCUomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYICaSTbUd6pfQlE0jZ82LygX5pYxTIcIJb2w2TGoTkHkhdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEA5ty7SvwE/GG3+timmm/cmC2ixJ4OPBcs9FrgEkYpY65Q6OZJIhwaoh6ArSgh2iWfbypuJ5NKPLKBsb2JbJkLnJTitqgAABBVJREFUeNrt3dGtHCEMBVD6iZTKUlNqSDVph/xGihTp7e6Ar32QC5j1HAE7GFjffvwS4uVYUiAAEgAJgARAQgAkABIACYCEAEgAJAASAAkB0Bdi/9VkA6BX3Pzb5AegF+lgBNBn9DAE0Lt6GALoXT0MAfSuHoYAAgigq3oYAggggAACCCCAAAIIIIAAAggggAACCCCAAALIUgZAAAGknAOgC+9PQVmdFFUEVOo91dRTvyNcCpDLFtVHjKdLAXLNbT0pc7JlxmpePwXQEENZKVo+uvg0NQhQe0NxKVoWnizPAXT0IWUJII80GND72dmPtTYpAuiom4JPCNDHsrOvNoCCR/ddppkDhQHaJRtAAYB2+QZQ3Y/0O6RZyigHaAc2gKoUKuzYppzjfqnUDm8Kyq4Va+5GTUnr6QLk3a6Fnn2+Eu8V2E1b4u0Lq2ApTI//6o/+w7ex8Ff9BdGI5TOA6Mk2tOhhCCCAAKIn09Cih6HOgPb4BhBAANHDUBwgbiIMAQRQR0AXX9Xvn9//EwwB9IqbCpIAqqjnq27uSgKoEKD36ZxnBFBPPZMNjQP0BJ2TjAC6CehpPQcMAdRczzRDUwCd1PO0IYBOAzqv51FDAPXvfuZ0Qkv3oxMCqKie5wy1AvSRn9qy+6nQCT0NcRW5YKurnoud0Jn+bBW5Dg2gu/k8Dejjvxmg68k8ByjilLE6eh4yVOR0s1XknEOAiqQxElDv8evkKFYd0EO/vL2eM53QlY9MAAEEEEARgOr/coDOGwIIIIAAAgig/oBMok2iAQIIIIByAVnKsJRhMdVi6lVAyjmUcygoU1B2taBMSauSVkX1iupvF9Xb1mNbj42FNhYCZGszQA5XAEgn5HgXnZDuByBH3Dlk0yGbDtl0zC9ADhp30LirDlx1AJDLVgBy3ZPrnlw458I5V15uV14CBBBADLn2myF6AAJoAqDhhuq/nQBAYw1FvJoMQAMNpbwXgACaAWiUoaCXkgRoiKGsN1JxV8ZkQx9J0SBARY7yKK6nco+16g9GQwxd3N+eB6jmmVS5ei4aWikT4a7DWYUzfpIARZxuFqrniqGV9Se8k6HzWQKoyT/8u1lKBZSS/XQ9hw11A1SZUbUsARTDqHKWxgH6anaCFrYSF9T6A7oiKTRFAF2W1CZF5kAeCaAbqYl4AIAG1VsBVC47AFnKoMdSxqXsADR6NT6rUCHUkIKyy3mJeIy5BWWVizVzn2dWSetXE8R05cF9VR7vjRd1UtRkZ6p5vZ2pProABBBAAFmeAwgggAACCCCAAAIIIIAAAggggAACCCCAAALIUgZAAAHEED0ANSlABqiPIRkDKO9Ub4DiGckPQK9Ikg2ABEACIAGQEAAJgARAAiABkBAACYAEQAIgIQASp+IPoH4nyUo3W/AAAAAASUVORK5CYII=">
+<title>Mesas – Cena de gala</title>
+<style>
+  :root { --plaza: #2b6cb0; --amarillo: #d69e2e; --verde: #38a169; --rojo: #c53030; --bg: #f7f7f9; --borde: #d8dce3; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: #222; overflow-x: hidden; }
+  header { background: #1a202c; color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 18px; margin: 0; }
+  .barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .barra input[type=number] { width: 70px; padding: 5px; border-radius: 6px; border: 0; }
+  main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; padding: 16px; align-items: start; }
+  main > div, main > section { min-width: 0; }
+  @media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px; } }
+  /* Cabecera: en escritorio, los botones van en línea. En móvil, solo "Mesas" y un menú */
+  .acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #btnMenu { display: none; }
+  @media (max-width: 800px) {
+    header { padding: 10px 12px; gap: 8px; }
+    header h1 { width: 100%; }
+    .barra { width: 100%; gap: 8px; }
+    #btnMenu { display: inline-block; padding: 8px 12px; font-size: 14px; }
+    .acciones { display: none; width: 100%; flex-direction: column; align-items: stretch; }
+    .acciones.abierto { display: flex; }
+    .acciones button { padding: 10px; font-size: 14px; }
+  }
+  section { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 14px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+  .cabecera h2 { margin: 0; }
+  label { display: block; font-size: 13px; margin-top: 8px; color: #555; }
+  input[type=text], select { width: 100%; padding: 7px; margin-top: 3px; border: 1px solid var(--borde); border-radius: 6px; font-size: 14px; font-family: inherit; }
+  button { padding: 6px 10px; border: 0; border-radius: 6px; background: var(--plaza); color: #fff; cursor: pointer; font-size: 13px; }
+  button.sec { background: #e2e8f0; color: #222; }
+  button.peligro { background: #fed7d7; color: #9b2c2c; }
+  button.peligro.seguro { background: var(--rojo); color: #fff; }
+  button:hover { opacity: .85; }
+  .fila { display: flex; gap: 6px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .fila select { flex: 1; min-width: 0; }
+  .meta { font-size: 12px; color: #666; }
+  .badge { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 11px; background: #edf2f7; }
+  .badge.inicio { background: #c6f6d5; } .badge.medio { background: #bee3f8; } .badge.avanzado { background: #f2c4d4; } .badge.externo { background: #e9d8fd; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+  .mesa { border: 3px solid var(--borde); border-radius: 10px; padding: 10px; background: #fff; min-width: 0; }
+  .mesa.naranja { border-color: var(--amarillo); }
+  .mesa.verde { border-color: var(--verde); }
+  .mesa.rojo { border-color: var(--rojo); }
+  .mesa h3 { margin: 0 0 6px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .contador { font-size: 15px; font-weight: 600; }
+  .mesa h3 .der, .vis-card h3 .der { display: flex; align-items: center; gap: 8px; }
+  .mesa h3 .der .badge { margin: 0; }
+  .miembro { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--borde); font-size: 14px; gap: 6px; min-width: 0; }
+  .miembro:last-child { border-bottom: 0; }
+  .miembro .nom { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .miembro .acc { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+  .miembro .acc .badge { margin: 0; }
+  .miembro .acc button { min-width: 30px; min-height: 30px; padding: 4px 8px; font-size: 14px; }
+  .miembro .acc select { width: 120px; height: 30px; padding: 2px 4px; margin: 0; font-size: 13px; }
+  /* Filas de "Sin mesa": nombre arriba, y debajo nivel, desplegable y botones */
+  .miembro.sm { flex-wrap: nowrap; }
+  .miembro.sm .nom { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .miembro.sm .acc { flex-shrink: 0; }
+  .miembro.sm .acc select { flex: 0 0 auto; width: auto; max-width: 150px; }
+  /* Sin mesa, más compacto (solo afecta a esta lista) */
+  .miembro.sm { padding: 3px 0; font-size: 13px; gap: 3px; }
+  .miembro.sm .acc { gap: 3px; }
+  .miembro.sm .acc .badge { font-size: 10px; padding: 0 5px; }
+  .miembro.sm .acc button { min-width: 26px; min-height: 26px; padding: 2px 6px; font-size: 12px; }
+  .miembro.sm .acc select { height: 26px; font-size: 12px; padding: 1px 3px; }
+  .miembro.sm .pareja-tag { font-size: 10px; }
+  .pareja-bloque { border: 2px solid #b794f4; background: #faf5ff; border-radius: 8px; padding: 2px 8px; margin: 6px 0; }
+  .pareja-bloque .miembro:last-child { border-bottom: 0; }
+  .separador { border-top: 1px solid var(--borde); margin: 8px 0; }
+  .vacio { color: #999; font-size: 13px; font-style: italic; }
+  .pareja-tag { font-size: 11px; color: #805ad5; }
+  .poli { color: #805ad5; font-weight: 700; }
+  .vis-centro .badge { font-size: 13px; padding: 3px 10px; margin: 0; }
+  .mesa h3 .badge { margin: 0 0 0 6px; vertical-align: middle; }
+
+  /* Panel plegable del formulario (lo abre y cierra el usuario) */
+  #seccionForm > summary { font-size: 15px; font-weight: 600; cursor: pointer; }
+  #seccionForm[open] > summary { margin-bottom: 10px; }
+
+  /* Vista visual de mesas */
+  .vis-grid { display: none; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+  .vis-card { border: 3px solid var(--borde); border-radius: 12px; padding: 8px; background: #fff; min-width: 0; }
+  .vis-card.naranja { border-color: var(--amarillo); }
+  .vis-card.verde { border-color: var(--verde); }
+  .vis-card.rojo { border-color: var(--rojo); }
+  .vis-card h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; }
+  .vis-mesa { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1 / 1; margin: 0 auto; }
+  .vis-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .vis-asiento { position: absolute; width: 60px; height: 28px; margin-left: -30px; margin-top: -14px; border-radius: 14px; font-size: 12px; display: flex; align-items: center; justify-content: center; background: #edf2f7; border: 1px solid #cbd5e0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 4px; cursor: pointer; }
+  .vis-centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 13px; font-weight: 600; color: #555; text-align: center; white-space: nowrap; }
+  .vis-asiento:hover { box-shadow: 0 0 0 2px #bee3f8; }
+  .vis-asiento.libre { background: #fff; border: 1px dashed #cbd5e0; color: #bbb; cursor: default; }
+  .vis-asiento.libre:hover { box-shadow: none; }
+  .vis-asiento.inicio { background: #c6f6d5; }
+  .vis-asiento.medio { background: #bee3f8; }
+  .vis-asiento.avanzado { background: #f2c4d4; }
+  .vis-asiento.externo { background: #e9d8fd; }
+  .vis-asiento.enpareja { border: 2px solid #805ad5; }
+
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1a202c; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; display: none; z-index: 10; max-width: 90vw; }
+  #dialogo { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+  #dialogo .caja { background: #fff; border-radius: 10px; padding: 18px; max-width: 420px; width: 100%; }
+  #dialogo .botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .marca-pago { color: #38a169; font-weight: 700; margin-left: 3px; }
+  .marca-menu { margin-left: 3px; }
+  /* Formulario en filas */
+  .form-fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .form-fila > .campo { flex: 1 1 130px; min-width: 0; }
+  .form-fila.checks { align-items: center; gap: 16px; }
+  .form-fila.checks label { margin-top: 0; }
+  .campo label { margin-top: 0; }
+  .campo { margin-top: 6px; }
+  .btn-mini { padding: 0 6px; font-size: 12px; margin-left: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cena de gala – Mesas</h1>
+  <div class="barra">
+    <span id="resumen" style="font-size:13px"></span>
+    <label style="margin:0;color:#fff;font-size:13px">Mesas:
+      <input type="number" id="nMesas" min="1" max="60" onchange="cambiarMesas(this.value)">
+    </label>
+    <button class="sec" id="btnMenu" onclick="alternarMenu()">☰ Menú</button>
+    <div class="acciones" id="acciones">
+      <button class="sec" onclick="exportar()">Exportar</button>
+      <button class="sec" onclick="compartirListado()">Compartir listado</button>
+      <button class="sec" onclick="document.getElementById('importar').click()">Importar</button>
+      <input type="file" id="importar" accept=".json" style="display:none" onchange="importarArchivo(this)">
+      <button class="peligro" id="btnVaciar" onclick="vaciarTodo()">Vaciar todo</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div>
+    <details id="seccionForm" open>
+      <summary><span id="fTitulo">Dar de alta</span></summary>
+      <div class="form-cuerpo">
+        <div class="form-fila">
+          <div class="campo"><label>Nombre</label><input type="text" id="fNombre" placeholder="Ana"></div>
+          <div class="campo"><label>Apellidos</label><input type="text" id="fApellidos" placeholder="García López"></div>
+        </div>
+        <div class="form-fila">
+          <div class="campo"><label>Nivel</label>
+            <select id="fNivel">
+              <option value="Inicio">Inicio</option>
+              <option value="Medio" selected>Medio</option>
+              <option value="Avanzado">Avanzado</option>
+              <option value="Externo">Externo</option>
+            </select>
+          </div>
+          <div class="campo"><label>Menú</label>
+            <select id="fMenu">
+              <option value="" selected>Sin elegir</option>
+              <option value="Carne">Carne</option>
+              <option value="Pescado">Pescado</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-fila checks">
+          <label><input type="checkbox" id="fPolivalente" style="width:auto"> Polivalente</label>
+          <label><input type="checkbox" id="fPagado" style="width:auto"> Ha pagado</label>
+        </div>
+        <div class="campo"><label>Pareja</label><select id="fPareja" onchange="cambioPareja()"></select></div>
+        <div id="fBloqueNueva" style="display:none">
+          <div class="form-fila">
+            <div class="campo"><label>Nombre (nueva persona)</label><input type="text" id="fNombrePareja" placeholder="Luis"></div>
+            <div class="campo"><label>Apellidos</label><input type="text" id="fApellidosPareja" placeholder="Pérez"></div>
+          </div>
+          <div class="form-fila">
+            <div class="campo"><label>Nivel</label>
+              <select id="fNivelPareja">
+                <option value="Inicio">Inicio</option>
+                <option value="Medio" selected>Medio</option>
+                <option value="Avanzado">Avanzado</option>
+                <option value="Externo">Externo</option>
+              </select>
+            </div>
+            <div class="campo"><label>Menú</label>
+              <select id="fMenuPareja">
+                <option value="" selected>Sin elegir</option>
+                <option value="Carne">Carne</option>
+                <option value="Pescado">Pescado</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-fila checks">
+            <label><input type="checkbox" id="fPolivalentePareja" style="width:auto"> Polivalente</label>
+            <label><input type="checkbox" id="fPagadoPareja" style="width:auto"> Ha pagado</label>
+          </div>
+        </div>
+        <div class="campo"><label>Notas (opcional)</label><input type="text" id="fNotas" placeholder="Sin gluten, etc."></div>
+        <div class="fila">
+          <button id="fGuardar" onclick="guardarForm()">Añadir</button>
+          <button class="sec" id="fCancelar" onclick="resetForm()" style="display:none">Cancelar</button>
+          <button class="peligro" id="fEliminar" onclick="eliminarEditando()" style="display:none">Eliminar</button>
+        </div>
+      </div>
+    </details>
+
+    <div class="mesa" id="sinMesa" style="margin-top:16px"></div>
+  </div>
+
+  <section>
+    <div class="cabecera">
+      <h2>Mapa de mesas</h2>
+      <select id="filtroNivel" onchange="render()" style="width:auto;margin:0;font-size:13px;padding:5px">
+        <option value="">Todos</option>
+        <option value="Inicio">Inicio</option>
+        <option value="Medio">Medio</option>
+        <option value="Avanzado">Avanzado</option>
+        <option value="Externo">Externo</option>
+      </select>
+      <button class="sec" id="btnVista" title="Vista visual" onclick="alternarVista()">👁</button>
+    </div>
+    <div class="grid" id="mesas"></div>
+    <div class="vis-grid" id="mesasVis"></div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<div id="dialogo">
+  <div class="caja">
+    <p id="dialogoTexto" style="margin:0;font-size:14px"></p>
+    <div id="dialogoNumero" style="display:none;align-items:center;gap:8px;margin-top:10px"><span style="font-weight:600">Mesa</span><input type="text" inputmode="numeric" id="dialogoEntrada" style="flex:1;min-width:0"></div>
+    <div class="botones">
+      <button class="sec" id="dialogoVaciar" title="Vaciar: pasa las personas a Sin mesa" style="display:none">🧹</button><button class="sec" id="dialogoEliminar" title="Eliminar las personas de la mesa" style="display:none;color:#c53030">🗑️</button>
+      <button class="sec" id="dialogoNo">Cancelar</button>
+      <button id="dialogoSi">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- Constantes y utilidades (van primero: las usa cargar()) ----------
+const CLAVE = 'mesas-cena-v23';
+const CLAVE_ANTERIORES = ['mesas-cena-v22', 'mesas-cena-v21', 'mesas-cena-v20', 'mesas-cena-v19', 'mesas-cena-v18', 'mesas-cena-v17', 'mesas-cena-v16', 'mesas-cena-v15', 'mesas-cena-v14', 'mesas-cena-v13', 'mesas-cena-v12', 'mesas-cena-v11', 'mesas-cena-v10', 'mesas-cena-v9', 'mesas-cena-v8', 'mesas-cena-v7', 'mesas-cena-v6', 'mesas-cena-v5'];
+const CAP = 11;
+
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nuevaMesa = () => 't' + nuevoId();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Nombre corto para los asientos: "María García López" -> "María G."
+const etiqueta = nombre => {
+  const partes = String(nombre).trim().split(/\s+/);
+  return partes.length > 1 ? `${partes[0]} ${partes[1][0]}.` : partes[0];
+};
+
+// ---------- Datos ----------
+// Formato: { tablas: [idMesa, ...], personas: [{ id, nombre, nivel, notas, mesa: idMesa|null, pareja: idPareja|null }] }
+function normalizar(d) {
+  if (!Array.isArray(d.tablas)) {
+    const tablas = Array.from({ length: d.mesas || 8 }, nuevaMesa);
+    d = {
+      tablas,
+      personas: (d.personas || []).map(p => ({
+        ...p,
+        mesa: typeof p.mesa === 'number' ? (tablas[p.mesa - 1] || null) : null
+      }))
+    };
+  }
+  return sanear(d);
+}
+// Garantiza que nunca haya parejas separadas ni mesas sobrepasadas
+function sanear(d) {
+  d.nombresMesa = d.nombresMesa || {};
+  Object.keys(d.nombresMesa).forEach(k => { if (!/^\d+$/.test(String(d.nombresMesa[k]))) delete d.nombresMesa[k]; });
+  // Personas guardadas antes de tener apellidos: la primera palabra es el nombre
+  d.personas.forEach(p => {
+    if (p.apellidos === undefined) {
+      const [n, ...resto] = String(p.nombre || '').trim().split(/\s+/);
+      p.nombre = n || '';
+      p.apellidos = resto.join(' ');
+    }
+  });
+  const ids = new Set(d.tablas);
+  d.personas.forEach(p => { if (p.mesa && !ids.has(p.mesa)) p.mesa = null; });
+  d.personas.forEach(p => {
+    const q = p.pareja ? d.personas.find(x => x.id === p.pareja) : null;
+    if (p.pareja && !q) p.pareja = null;
+    if (q && q.pareja !== p.id) q.pareja = p.id;
+    if (q && p.mesa !== q.mesa) { p.mesa = null; q.mesa = null; }
+  });
+  d.tablas.forEach(t => {
+    const n = d.personas.filter(p => p.mesa === t).length;
+    if (n > CAP) d.personas.forEach(p => { if (p.mesa === t) p.mesa = null; });
+  });
+  return d;
+}
+function cargar() {
+  for (const clave of [CLAVE, ...CLAVE_ANTERIORES]) {
+    try {
+      const d = JSON.parse(localStorage.getItem(clave));
+      if (d && Array.isArray(d.personas)) return normalizar(d);
+    } catch (e) {}
+  }
+  return { tablas: Array.from({ length: 8 }, nuevaMesa), personas: [] };
+}
+let estado = cargar();
+let idEditando = null;
+let vistaVisual = false;
+
+function guardar() {
+  estado = sanear(estado);
+  try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {}
+  render();
+}
+
+// Menú de la cabecera (solo se ve en móvil)
+// Listado en texto: se comparte (WhatsApp, etc.) o se copia al portapapeles
+function textoListado() {
+  const lineas = ['Cena de gala – Mesas', ''];
+  estado.tablas.forEach((t, i) => {
+    const { orden } = ordenarMesa(t);
+    const nivel = nivelDeMesa(orden);
+    lineas.push(`${etiquetaMesa(t)}${nivel ? ' · ' + nivel : ''}${orden.length ? '' : ' · vacía'}`);
+    orden.forEach(p => lineas.push(`- ${completo(p)}${p.menu ? ' (' + p.menu + ')' : ''}`));
+    lineas.push('');
+  });
+  // Totales de personas sentadas, por nivel
+  const total = { Inicio: 0, Medio: 0, Avanzado: 0, Externo: 0 };
+  estado.personas.filter(p => p.mesa).forEach(p => { total[p.nivel] = (total[p.nivel] || 0) + 1; });
+  lineas.push('Totales', `Inicio: ${total.Inicio}`, `Medio: ${total.Medio}`, `Avanzado: ${total.Avanzado}`, `Externo: ${total.Externo}`);
+  const sentados = estado.personas.filter(p => p.mesa);
+  const menus = { Carne: 0, Pescado: 0, Otro: 0, 'Sin elegir': 0 };
+  sentados.forEach(p => { const k = p.menu || 'Sin elegir'; menus[k] = (menus[k] || 0) + 1; });
+  lineas.push('', 'Menús', `Carne: ${menus.Carne}`, `Pescado: ${menus.Pescado}`, `Otro: ${menus.Otro}`, `Sin elegir: ${menus['Sin elegir']}`);
+  lineas.push('', `Pagados: ${sentados.filter(p => p.pagado).length} / ${sentados.length}`);
+  return lineas.join('\n').trim();
+}
+async function compartirListado() {
+  const texto = textoListado();
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Cena de gala – Mesas', text: texto }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(texto);
+    toast('Listado copiado. Ya puedes pegarlo en WhatsApp.');
+  } catch (e) {
+    toast('No se pudo copiar en este navegador.');
+  }
+}
+
+function alternarMenu() {
+  $('acciones').classList.toggle('abierto');
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 4000);
+}
+// Diálogo de editar mesa. Resuelve { accion: 'guardar' | 'vaciar' | 'eliminar' | 'cancelar', valor }
+function pedirNumeroMesa(valor) {
+  return new Promise(resolve => {
+    $('dialogoTexto').textContent = 'Número de la mesa. Déjalo vacío para usar su posición.';
+    const entrada = $('dialogoEntrada');
+    entrada.value = valor || '';
+    entrada.oninput = () => { entrada.value = entrada.value.replace(/\D/g, ''); };
+    $('dialogoNumero').style.display = 'flex';
+    $('dialogoVaciar').style.display = '';
+    $('dialogoEliminar').style.display = '';
+    $('dialogo').style.display = 'flex';
+    const cerrar = accion => {
+      const v = entrada.value.trim();
+      $('dialogo').style.display = 'none';
+      $('dialogoNumero').style.display = 'none';
+      $('dialogoVaciar').style.display = 'none';
+      $('dialogoEliminar').style.display = 'none';
+      entrada.oninput = null;
+      $('dialogoSi').onclick = null; $('dialogoNo').onclick = null;
+      $('dialogoVaciar').onclick = null; $('dialogoEliminar').onclick = null;
+      resolve({ accion, valor: v });
+    };
+    $('dialogoSi').onclick = () => cerrar('guardar');
+    $('dialogoNo').onclick = () => cerrar('cancelar');
+    $('dialogoVaciar').onclick = () => cerrar('vaciar');
+    $('dialogoEliminar').onclick = () => cerrar('eliminar');
+  });
+}
+// Si se cancela la confirmación de vaciar o eliminar, vuelve a abrirse el diálogo de editar
+async function editarNombreMesa(t) {
+  let valor = estado.nombresMesa[t] || '';
+  while (true) {
+    const { accion, valor: nuevoValor } = await pedirNumeroMesa(valor);
+    if (accion === 'cancelar') return;
+    if (accion === 'vaciar') { if (await vaciarMesa(t)) return; valor = nuevoValor; continue; }
+    if (accion === 'eliminar') { if (await eliminarMesa(t)) return; valor = nuevoValor; continue; }
+    // guardar
+    if (nuevoValor === '') { delete estado.nombresMesa[t]; guardar(); return; }
+    const n = Number(nuevoValor);
+    if (!(n >= 1)) { toast('El número de mesa debe ser 1 o mayor.'); valor = nuevoValor; continue; }
+    const usado = estado.tablas.some(o => o !== t && String(estado.nombresMesa[o] || numeroMesa(o)) === String(n));
+    if (usado) { toast(`Ya existe la mesa ${n}.`); valor = nuevoValor; continue; }
+    estado.nombresMesa[t] = String(n);
+    guardar();
+    return;
+  }
+}
+// Quita a las personas de la mesa: pasan a "Sin mesa". Devuelve true si se hizo.
+async function vaciarMesa(t) {
+  const n = ocupacion(t);
+  if (!n) { toast(`${etiquetaMesa(t)} ya está vacía.`); return false; }
+  const ok = await confirmar(`¿Quitar a ${n} ${n === 1 ? 'persona' : 'personas'} de ${etiquetaMesa(t)}? Pasarán a "Sin mesa".`);
+  if (!ok) return false;
+  estado.personas.forEach(p => { if (p.mesa === t) p.mesa = null; });
+  guardar();
+  return true;
+}
+// Elimina por completo a las personas de la mesa (la mesa se conserva, vacía). Devuelve true si se hizo.
+async function eliminarMesa(t) {
+  const gente = estado.personas.filter(p => p.mesa === t);
+  if (!gente.length) { toast(`${etiquetaMesa(t)} ya está vacía.`); return false; }
+  const n = gente.length;
+  const ok = await confirmar(`¿Eliminar a ${n} ${n === 1 ? 'persona' : 'personas'} de ${etiquetaMesa(t)}? Se borrarán por completo de la lista. No se puede deshacer.`);
+  if (!ok) return false;
+  const ids = gente.map(p => p.id);
+  estado.personas = estado.personas.filter(p => !ids.includes(p.id));
+  estado.personas.forEach(p => { if (ids.includes(p.pareja)) p.pareja = null; });
+  guardar();
+  return true;
+}
+function confirmar(texto) {
+  return new Promise(resolve => {
+    $('dialogoTexto').textContent = texto;
+    $('dialogo').style.display = 'flex';
+    const cerrar = valor => {
+      $('dialogo').style.display = 'none';
+      $('dialogoSi').onclick = null; $('dialogoNo').onclick = null;
+      resolve(valor);
+    };
+    $('dialogoSi').onclick = () => cerrar(true);
+    $('dialogoNo').onclick = () => cerrar(false);
+  });
+}
+const buscar = id => estado.personas.find(p => p.id === id);
+const grupo = p => p.pareja ? [p, buscar(p.pareja)].filter(Boolean) : [p];
+const ocupacion = t => estado.personas.filter(p => p.mesa === t).length;
+const numeroMesa = t => estado.tablas.indexOf(t) + 1;
+const completo = p => [p.nombre, p.apellidos].filter(Boolean).join(' ');
+const etiquetaMesa = t => 'Mesa ' + (estado.nombresMesa[t] || numeroMesa(t));
+const descMesa = p => p.mesa ? etiquetaMesa(p.mesa) : 'sin mesa';
+
+// ---------- Vincular dos personas aplicando las reglas de mesa ----------
+function linkPareja(p, o) {
+  if (p.pareja) { const x = buscar(p.pareja); if (x) x.pareja = null; }
+  if (o.pareja) { const x = buscar(o.pareja); if (x) x.pareja = null; }
+  p.pareja = o.id; o.pareja = p.id;
+
+  if (!p.mesa && !o.mesa) return;
+  if (p.mesa && o.mesa) {
+    if (p.mesa === o.mesa) return;
+    p.mesa = null; o.mesa = null;
+    toast('Mesas distintas: quedan en "Sin mesa".');
+    return;
+  }
+  const t = p.mesa || o.mesa;
+  const suelto = p.mesa ? o : p;
+  if (ocupacion(t) + 1 <= CAP) {
+    suelto.mesa = t;
+  } else {
+    p.mesa = null; o.mesa = null;
+    toast(`${etiquetaMesa(t)} llena: quedan en "Sin mesa".`);
+  }
+}
+
+// ---------- Formulario único: alta y edición ----------
+function poblarPareja(p) {
+  const actual = p && p.pareja ? p.pareja : '';
+  let h = '<option value="">Sin pareja</option><option value="nueva">Nueva persona…</option>';
+  // Orden: primero los que no tienen mesa, luego por número de mesa; dentro, por nombre
+  estado.personas
+    .filter(x => (!p || x.id !== p.id) && (!x.pareja || x.id === actual))
+    .sort((a, b) => {
+      const ma = a.mesa ? numeroMesa(a.mesa) : 0;
+      const mb = b.mesa ? numeroMesa(b.mesa) : 0;
+      return ma - mb || a.nombre.localeCompare(b.nombre, 'es');
+    })
+    .forEach(x => { h += `<option value="${x.id}">${esc(completo(x))} (${descMesa(x)})</option>`; });
+  $('fPareja').innerHTML = h;
+  $('fPareja').value = actual;
+  cambioPareja();
+}
+function cambioPareja() {
+  $('fBloqueNueva').style.display = $('fPareja').value === 'nueva' ? 'block' : 'none';
+}
+function leerForm() {
+  return {
+    nombre: $('fNombre').value.trim(),
+    apellidos: $('fApellidos').value.trim(),
+    nivel: $('fNivel').value,
+    sel: $('fPareja').value,
+    nombrePareja: $('fNombrePareja').value.trim(),
+    apellidosPareja: $('fApellidosPareja').value.trim(),
+    nivelPareja: $('fNivelPareja').value,
+    notas: $('fNotas').value.trim(),
+    polivalente: $('fPolivalente').checked,
+    polivalentePareja: $('fPolivalentePareja').checked,
+    menu: $('fMenu').value,
+    pagado: $('fPagado').checked,
+    menuPareja: $('fMenuPareja').value,
+    pagadoPareja: $('fPagadoPareja').checked
+  };
+}
+// Al editar solo se rellena el formulario: no se enfoca ningún campo ni se cambia el panel
+function modoEditar(id) {
+  const p = buscar(id);
+  if (!p) return;
+  idEditando = id;
+  $('fNombre').value = p.nombre;
+  $('fApellidos').value = p.apellidos || '';
+  $('fNivel').value = p.nivel;
+  $('fNotas').value = p.notas || '';
+  $('fNombrePareja').value = '';
+  $('fApellidosPareja').value = '';
+  $('fNivelPareja').value = 'Medio';
+  $('fPolivalente').checked = !!p.polivalente;
+  $('fMenu').value = p.menu || '';
+  $('fPagado').checked = !!p.pagado;
+  $('fMenuPareja').value = '';
+  $('fPagadoPareja').checked = false;
+  poblarPareja(p);
+  $('fTitulo').textContent = 'Editar: ' + completo(p);
+  $('fGuardar').textContent = 'Guardar cambios';
+  $('fCancelar').style.display = 'inline-block';
+  $('fEliminar').style.display = 'inline-block';
+  $('seccionForm').open = true; // si el panel estaba plegado, se despliega para editar
+  $('seccionForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function resetForm() {
+  idEditando = null;
+  ['fNombre', 'fApellidos', 'fNotas', 'fNombrePareja', 'fApellidosPareja'].forEach(i => $(i).value = '');
+  $('fNivel').value = 'Medio';
+  $('fNivelPareja').value = 'Medio';
+  $('fPolivalente').checked = false;
+  $('fPolivalentePareja').checked = false;
+  $('fMenu').value = '';
+  $('fPagado').checked = false;
+  $('fMenuPareja').value = '';
+  $('fPagadoPareja').checked = false;
+  poblarPareja(null);
+  $('fTitulo').textContent = 'Dar de alta';
+  $('fGuardar').textContent = 'Añadir';
+  $('fCancelar').style.display = 'none';
+  $('fEliminar').style.display = 'none';
+}
+function guardarForm() {
+  const f = leerForm();
+  if (!f.nombre) return toast('Falta el nombre.');
+  const nuevaPersona = () => ({
+    id: nuevoId(), nombre: f.nombrePareja || 'Pareja de ' + f.nombre, apellidos: f.apellidosPareja,
+    nivel: f.nivelPareja, notas: '', mesa: null, pareja: null,
+    polivalente: f.polivalentePareja, menu: f.menuPareja, pagado: f.pagadoPareja
+  });
+
+  if (!idEditando) {
+    const a = { id: nuevoId(), nombre: f.nombre, apellidos: f.apellidos, nivel: f.nivel, notas: f.notas, mesa: null, pareja: null, polivalente: f.polivalente, menu: f.menu, pagado: f.pagado };
+    estado.personas.push(a);
+    if (f.sel === 'nueva') { const b = nuevaPersona(); estado.personas.push(b); linkPareja(a, b); }
+    else if (f.sel) { const o = buscar(f.sel); if (o) linkPareja(a, o); }
+    resetForm();
+    return guardar();
+  }
+
+  const p = buscar(idEditando);
+  if (!p) return resetForm();
+  p.nombre = f.nombre; p.apellidos = f.apellidos; p.nivel = f.nivel; p.notas = f.notas; p.polivalente = f.polivalente; p.menu = f.menu; p.pagado = f.pagado;
+  const actual = p.pareja ? buscar(p.pareja) : null;
+
+  if (f.sel === 'nueva') {
+    const b = nuevaPersona(); estado.personas.push(b); linkPareja(p, b);
+  } else if (f.sel === '') {
+    if (actual) { actual.pareja = null; p.pareja = null; }
+  } else if (!actual || actual.id !== f.sel) {
+    const o = buscar(f.sel);
+    if (o) linkPareja(p, o);
+  }
+  resetForm();
+  guardar();
+}
+
+// ---------- Acciones ----------
+// Única función que mueve personas: siempre mueve a la pareja con ella
+function asignar(id, mesa) {
+  const p = buscar(id);
+  if (!p) return;
+  const g = grupo(p);
+  if (mesa) {
+    const ocupadas = estado.personas.filter(q => q.mesa === mesa && !g.includes(q)).length;
+    if (ocupadas + g.length > CAP) {
+      return toast(`${etiquetaMesa(mesa)} llena.`);
+    }
+  }
+  g.forEach(q => q.mesa = mesa);
+  guardar();
+}
+
+// Eliminar a la persona que se está editando (pide confirmación)
+async function eliminarEditando() {
+  if (!idEditando) return;
+  const p = buscar(idEditando);
+  if (!p) return resetForm();
+  const ok = await confirmar(`¿Eliminar a ${completo(p)}? Esta acción no se puede deshacer.`);
+  if (!ok) return;
+  if (p.pareja) { const q = buscar(p.pareja); if (q) q.pareja = null; }
+  estado.personas = estado.personas.filter(q => q.id !== p.id);
+  resetForm();
+  toast('Eliminado');
+  guardar();
+}
+
+// Cambiar el número de mesas: primero se quitan las vacías.
+// Si hace falta quitar alguna con gente, se pide confirmación.
+async function cambiarMesas(valor) {
+  const n = parseInt(valor, 10);
+  const actual = estado.tablas.length;
+  if (!n || n < 1) { $('nMesas').value = actual; return; }
+  if (n >= actual) {
+    for (let i = actual; i < n; i++) estado.tablas.push(nuevaMesa());
+    return guardar();
+  }
+
+  const quitar = actual - n;
+  const indices = estado.tablas.map((t, i) => i);
+  const vacias = indices.filter(i => ocupacion(estado.tablas[i]) === 0).reverse();
+  const llenas = indices.filter(i => ocupacion(estado.tablas[i]) > 0).reverse();
+  const elegidas = vacias.slice(0, quitar);
+  const forzadas = llenas.slice(0, quitar - elegidas.length);
+
+  const aplicar = () => {
+    const ids = [...elegidas, ...forzadas].map(i => estado.tablas[i]);
+    estado.personas.forEach(p => { if (ids.includes(p.mesa)) p.mesa = null; });
+    estado.tablas = estado.tablas.filter(t => !ids.includes(t));
+    guardar();
+  };
+
+  if (forzadas.length === 0) return aplicar();
+
+  const nombres = forzadas.map(i => 'Mesa ' + (i + 1)).join(', ');
+  const ok = await confirmar(`¿Quitar también ${nombres}? Sus personas pasarán a "Sin mesa".`);
+  if (ok) aplicar();
+  else $('nMesas').value = actual;
+}
+
+function vaciarTodo() {
+  const b = $('btnVaciar');
+  if (!b.classList.contains('seguro')) {
+    b.classList.add('seguro'); b.textContent = '¿Seguro?';
+    setTimeout(() => { b.classList.remove('seguro'); b.textContent = 'Vaciar todo'; }, 3000);
+    return;
+  }
+  estado.personas = [];
+  resetForm();
+  b.classList.remove('seguro'); b.textContent = 'Vaciar todo';
+  guardar();
+}
+
+function exportar() {
+  const blob = new Blob([JSON.stringify(estado, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mesas-cena.json';
+  a.click();
+}
+// Importar añade las mesas del archivo al final de las actuales (no borra nada)
+function anadirDatos(d) {
+  const mapaMesa = {};
+  d.tablas.forEach(t => {
+    const nueva = nuevaMesa();
+    mapaMesa[t] = nueva;
+    estado.tablas.push(nueva);
+    if (d.nombresMesa && d.nombresMesa[t]) estado.nombresMesa[nueva] = d.nombresMesa[t];
+  });
+  const mapaId = {};
+  d.personas.forEach(p => { mapaId[p.id] = nuevoId(); });
+  d.personas.forEach(p => {
+    estado.personas.push({
+      ...p,
+      id: mapaId[p.id],
+      mesa: p.mesa ? (mapaMesa[p.mesa] || null) : null,
+      pareja: p.pareja ? (mapaId[p.pareja] || null) : null
+    });
+  });
+}
+// Importar pide confirmación antes de añadir
+function importarArchivo(input) {
+  const f = input.files[0];
+  input.value = '';
+  if (!f) return;
+  f.text().then(async t => {
+    let d;
+    try {
+      d = JSON.parse(t);
+      if (!Array.isArray(d.personas) && !Array.isArray(d.tablas)) throw new Error();
+    } catch (e) {
+      return toast('Archivo no válido.');
+    }
+    const nuevo = normalizar(d);
+    const ok = await confirmar(`Se añadirán ${nuevo.personas.length} personas en ${nuevo.tablas.length} mesas nuevas, después de las actuales. ¿Continuar?`);
+    if (!ok) return;
+    anadirDatos(nuevo);
+    resetForm(); guardar(); toast(`Importado: ${nuevo.personas.length} personas en ${nuevo.tablas.length} mesas nuevas.`);
+  });
+}
+
+function alternarVista() {
+  vistaVisual = !vistaVisual;
+  render();
+}
+
+// ---------- Desplegable de mesa: solo mesas con sitio para el grupo ----------
+function opcionesMesa(tam) {
+  let h = '<option value="">Elegir mesa…</option>';
+  let hay = false;
+  estado.tablas.forEach((t, i) => {
+    const oc = ocupacion(t);
+    if (oc + tam <= CAP) {
+      hay = true;
+      h += `<option value="${t}">${esc(etiquetaMesa(t))} (${oc})</option>`;
+    }
+  });
+  if (!hay) h = '<option value="">Sin sitio</option>';
+  return h;
+}
+
+// ---------- Orden de una mesa: primero parejas (juntas), después sueltos ----------
+function ordenarMesa(t) {
+  const miembros = estado.personas.filter(p => p.mesa === t);
+  const vistos = new Set();
+  const parejas = [];
+  const sueltos = [];
+  miembros.forEach(p => {
+    if (vistos.has(p.id)) return;
+    const q = p.pareja ? buscar(p.pareja) : null;
+    if (q && q.mesa === t) {
+      vistos.add(p.id); vistos.add(q.id);
+      parejas.push([p, q]);
+    } else {
+      vistos.add(p.id);
+      sueltos.push(p);
+    }
+  });
+  const orden = [...parejas.flat(), ...sueltos];
+  return { orden, parejas, sueltos };
+}
+
+// ---------- Pintado ----------
+// Fila de una persona dentro de una mesa: nombre a la izquierda; nivel y botones a la derecha
+// Marca visual de quien se sienta con cualquier nivel ("me da igual")
+const marcaPoli = p => p.polivalente
+  ? ' <span class="poli" title="Polivalente: se sienta con cualquier nivel">⇄</span>' : '';
+
+// Marcas de menú y de pago: se ven en listas, asientos y en el listado compartido
+const marcaMenuIcono = p => p.menu === 'Carne' ? ' 🥩' : p.menu === 'Pescado' ? ' 🐟' : p.menu === 'Otro' ? ' 🥗' : '';
+const marcaPagoIcono = p => p.pagado ? ' <span class="marca-pago" title="Pagado">€</span>' : '';
+const marcasHtml = p => `<span class="marca-menu">${marcaMenuIcono(p)}</span>${marcaPagoIcono(p)}`;
+
+function filaPersona(p) {
+  return `<div class="miembro">
+    <span class="nom">${esc(p.nombre)}${marcaPoli(p)}${marcasHtml(p)}</span>
+    <span class="acc">
+      <span class="badge ${p.nivel.toLowerCase()}">${p.nivel}</span>
+      <button class="sec" title="Editar" onclick="modoEditar('${p.id}')">✎</button>
+      <button class="sec" title="Quitar de la mesa" onclick="asignar('${p.id}', null)">↩</button>
+    </span>
+  </div>`;
+}
+
+// Fila de una persona sin mesa: nombre arriba; debajo nivel, desplegable y botones
+function filaSinMesa(p) {
+  const pareja = p.pareja ? buscar(p.pareja) : null;
+  const tam = pareja ? 2 : 1;
+  return `<div class="miembro sm" title="${esc(p.notas || '')}">
+    <span class="nom">${esc(p.nombre)}${pareja ? ' <span class="pareja-tag">♥</span>' : ''}${marcaPoli(p)}${marcasHtml(p)}</span>
+    <span class="acc">
+      <span class="badge ${p.nivel.toLowerCase()}">${p.nivel}</span>
+      <select onchange="asignar('${p.id}', this.value || null)">${opcionesMesa(tam)}</select>
+      <button class="sec" title="Editar" onclick="modoEditar('${p.id}')">✎</button>
+    </span>
+  </div>`;
+}
+
+function colorMesa(n) {
+  if (n >= CAP) return 'rojo';
+  if (n === 10) return 'verde';
+  if (n > 0) return 'naranja';
+  return '';
+}
+
+// Contenido de "Sin mesa": mismo formato que una mesa (título, contador y filas)
+function contenidoSinMesa() {
+  const sin = estado.personas.filter(p => !p.mesa);
+  const vistos = new Set();
+  let parejas = '';
+  let sueltos = '';
+  sin.forEach(p => {
+    if (vistos.has(p.id)) return;
+    const q = p.pareja ? buscar(p.pareja) : null;
+    if (q && !q.mesa) {
+      vistos.add(p.id); vistos.add(q.id);
+      parejas += `<div class="pareja-bloque">${filaSinMesa(p)}${filaSinMesa(q)}</div>`;
+    } else {
+      vistos.add(p.id);
+      sueltos += filaSinMesa(p);
+    }
+  });
+  const cuerpo = sin.length
+    ? parejas + (parejas && sueltos ? '<div class="separador"></div>' : '') + sueltos
+    : '<div class="vacio">Todos asignados ✔</div>';
+  return `
+    <h3><span>Sin mesa</span><span class="contador">${sin.length}</span></h3>
+    ${cuerpo}`;
+}
+
+// Nivel de una mesa: el que más personas tiene; en empate, el más alto
+function nivelDeMesa(orden) {
+  if (!orden.length) return '';
+  const cuenta = { Avanzado: 0, Medio: 0, Inicio: 0, Externo: 0 };
+  orden.forEach(p => { cuenta[p.nivel] = (cuenta[p.nivel] || 0) + 1; });
+  return ['Avanzado', 'Medio', 'Inicio', 'Externo'].reduce((a, b) => cuenta[b] > cuenta[a] ? b : a);
+}
+// Misma etiqueta de color que la de las personas
+const insigniaNivel = nivel => nivel ? `<span class="badge ${nivel.toLowerCase()}">${nivel}</span>` : '';
+
+// Vista de lista
+function pintarLista() {
+  const cont = $('mesas');
+  cont.innerHTML = '';
+  estado.tablas.forEach((t, i) => {
+    const { orden, parejas, sueltos } = ordenarMesa(t);
+    const filtro = $('filtroNivel').value;
+    if (filtro && nivelDeMesa(orden) !== filtro) return; // mesa oculta por el filtro
+    const n = parejas.length * 2 + sueltos.length;
+    let lista = parejas.map(([p, q]) => `<div class="pareja-bloque">${filaPersona(p)}${filaPersona(q)}</div>`).join('');
+    lista += (parejas.length && sueltos.length ? '<div class="separador"></div>' : '');
+    lista += sueltos.map(filaPersona).join('');
+    if (!n) lista = '<div class="vacio">Mesa vacía</div>';
+
+    cont.insertAdjacentHTML('beforeend', `
+      <div class="mesa ${colorMesa(n)}">
+        <h3><span class="izq">${esc(etiquetaMesa(t))} ${insigniaNivel(nivelDeMesa(orden))}<button class="sec btn-mini" title="Editar mesa" onclick="editarNombreMesa('${t}')">✎</button></span><span class="contador">${n}</span></h3>
+        ${lista}
+      </div>`);
+  });
+}
+
+// Vista visual: mesa redonda con los asientos alrededor.
+// Posiciones en porcentaje, así se adapta al ancho. Las parejas se unen con una línea morada.
+function pintarVisual() {
+  const cont = $('mesasVis');
+  cont.innerHTML = '';
+  const R = 37.5, C = 50;
+  const pos = k => {
+    const ang = -Math.PI / 2 + k * 2 * Math.PI / CAP;
+    return { x: C + R * Math.cos(ang), y: C + R * Math.sin(ang) };
+  };
+  estado.tablas.forEach((t, i) => {
+    const { orden, parejas } = ordenarMesa(t);
+    const filtro = $('filtroNivel').value;
+    if (filtro && nivelDeMesa(orden) !== filtro) return; // mesa oculta por el filtro
+    const n = orden.length;
+
+    // Las parejas ocupan asientos consecutivos (2j y 2j+1): se unen con una línea
+    let lineas = '';
+    parejas.forEach((_, j) => {
+      const a = pos(2 * j), b = pos(2 * j + 1);
+      lineas += `<line x1="${a.x.toFixed(2)}" y1="${a.y.toFixed(2)}" x2="${b.x.toFixed(2)}" y2="${b.y.toFixed(2)}" stroke="#805ad5" stroke-width="2" stroke-linecap="round"/>`;
+    });
+
+    const nivelMesa = insigniaNivel(nivelDeMesa(orden));
+
+    let asientos = '';
+    for (let k = 0; k < CAP; k++) {
+      const { x, y } = pos(k);
+      const estilo = `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;`;
+      const p = orden[k];
+      if (p) {
+        const enPareja = p.pareja ? ' enpareja' : '';
+        asientos += `<div class="vis-asiento ${p.nivel.toLowerCase()}${enPareja}" style="${estilo}" title="${esc(completo(p))} (${p.nivel}) · pulsa para editar" onclick="modoEditar('${p.id}')">${esc(etiqueta(p.nombre))}</div>`;
+      } else {
+        asientos += `<div class="vis-asiento libre" style="${estilo}"></div>`;
+      }
+    }
+
+    cont.insertAdjacentHTML('beforeend', `
+      <div class="vis-card ${colorMesa(n)}">
+        <h3><span class="izq">${esc(etiquetaMesa(t))} <button class="sec btn-mini" title="Editar mesa" onclick="editarNombreMesa('${t}')">✎</button></span><span class="contador">${n}/${CAP}</span></h3>
+        <div class="vis-mesa">
+          <svg class="vis-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${lineas}</svg>
+          <div class="vis-centro">${nivelMesa}</div>
+          ${asientos}
+        </div>
+      </div>`);
+  });
+}
+
+function render() {
+  $('nMesas').value = estado.tablas.length;
+  const sinMesa = estado.personas.filter(p => !p.mesa).length;
+  const pagados = estado.personas.filter(p => p.pagado).length;
+  const carne = estado.personas.filter(p => p.menu === 'Carne').length;
+  const pescado = estado.personas.filter(p => p.menu === 'Pescado').length;
+  const otro = estado.personas.filter(p => p.menu === 'Otro').length;
+  const sinElegir = estado.personas.length - carne - pescado - otro;
+  $('resumen').textContent = `${estado.personas.length} inscritos · ${sinMesa} sin mesa · pagados ${pagados}/${estado.personas.length} · Carne ${carne} · Pescado ${pescado} · Otro ${otro} · Sin elegir ${sinElegir}`;
+
+  $('sinMesa').innerHTML = contenidoSinMesa();
+
+  // Mostrar lista o vista visual
+  $('mesas').style.display = vistaVisual ? 'none' : 'grid';
+  $('mesasVis').style.display = vistaVisual ? 'grid' : 'none';
+  $('btnVista').textContent = vistaVisual ? '☰' : '👁';
+  $('btnVista').title = vistaVisual ? 'Vista lista' : 'Vista visual';
+
+  pintarLista();
+  pintarVisual();
+}
+
+// Al cargar, en móvil el panel de alta empieza plegado (después lo controla el usuario)
+if (window.matchMedia('(max-width: 800px)').matches) $('seccionForm').open = false;
+poblarPareja(null);
+render();
+</script>
+</body>
+</html>
