@@ -133,6 +133,9 @@
   <div class="barra">
     <span id="resumen" style="font-size:13px"></span>
     <span id="estadoSync" style="font-size:12px"></span>
+    <button class="sec" onclick="guardarVersion(false)" title="Guardar una versión en este navegador">💾 Guardar</button>
+    <button class="sec" onclick="subir()" title="Subir una versión a la web">⬆ Subir</button>
+    <button class="sec" onclick="traer()" title="Traer una versión de la web">⬇ Traer</button>
     <label style="margin:0;color:#fff;font-size:13px">Mesas:
       <input type="number" id="nMesas" min="1" max="60" onchange="cambiarMesas(this.value)">
     </label>
@@ -324,11 +327,8 @@ let vistaVisual = false;
 function guardar() {
   estado = sanear(estado);
   try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {}
-  version++;
-  escribirLS(PENDIENTE, '1');
   render();
-  clearTimeout(subidaTimer);
-  subidaTimer = setTimeout(subir, 600);
+  actualizarEstado();
 }
 
 // Menú de la cabecera (solo se ve en móvil)
@@ -942,18 +942,72 @@ function render() {
   pintarVisual();
 }
 
-// ---------- Sincronización con la hoja de Google ----------
-// La clave se pide una vez por navegador y se guarda solo en este navegador (no en el código)
+// ---------- Versiones y web ----------
+// Trabajas en local. "Guardar" crea una versión en este navegador.
+// "Subir" y "Traer" usan versiones: al pulsar, eliges cuál.
 const URL_SYNC = 'https://script.google.com/macros/s/AKfycbx4-IIkN4Mfk6iPULwChU_xuaYlqZdSps7fICC6WwJrFwsyp7uRLHBtTtQ44J4yIg/exec';
 const CLAVE_SYNC = 'mcg-clave';
-const PENDIENTE = 'mcg-pendiente';
-let version = 0;
-let subidaTimer = null;
-let subiendo = false;
+const HIST = 'mcg-historial';  // versiones guardadas en este navegador
+const ACTUAL = 'mcg-actual';   // id de la versión en la que se trabaja
+const BASE = 'mcg-base';       // id de la versión de la web con la que se sincronizó por última vez
+const MAX_VER = 30;
 
 const leerLS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const escribirLS = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
-const estadoSync = (txt, error) => { const el = $('estadoSync'); el.textContent = txt; el.style.color = error ? '#fbd38d' : ''; };
+function historial() { try { return JSON.parse(leerLS(HIST)) || []; } catch (e) { return []; } }
+function guardarHistorial(h) { escribirLS(HIST, JSON.stringify(h)); }
+function versionActual() { return historial().find(v => v.id === leerLS(ACTUAL)) || null; }
+function hayCambios() {
+  const v = versionActual();
+  return !v || JSON.stringify(v.datos) !== JSON.stringify(estado);
+}
+const fmtFecha = iso => new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+function actualizarEstado(txt) {
+  if (txt) { $('estadoSync').textContent = txt; return; }
+  const v = versionActual();
+  $('estadoSync').textContent = !v ? 'Sin versiones' : `Versión ${v.n}` + (hayCambios() ? ' · cambios sin guardar' : ' · guardada');
+}
+
+// Crea una versión local con los datos actuales. Si no hay cambios, no crea nada.
+function guardarVersion(silencioso, origen = 'local', webId = null) {
+  const actual = versionActual();
+  if (actual && JSON.stringify(actual.datos) === JSON.stringify(estado)) {
+    if (!silencioso) toast('No hay cambios desde la última versión.');
+    return actual;
+  }
+  const h = historial();
+  const n = h.length ? Math.max(...h.map(v => v.n)) + 1 : 1;
+  const v = { id: String(Date.now()), n, origen, webId, fecha: new Date().toISOString(), datos: JSON.parse(JSON.stringify(estado)) };
+  h.push(v);
+  while (h.length > MAX_VER) h.shift();
+  guardarHistorial(h);
+  escribirLS(ACTUAL, v.id);
+  actualizarEstado();
+  if (!silencioso) toast(`Versión ${n} guardada.`);
+  return v;
+}
+
+// Ventana para elegir una versión de la lista. Devuelve la versión elegida o null.
+function elegirVersion(titulo, lista, defecto) {
+  return new Promise(resolve => {
+    const fondo = document.createElement('div');
+    fondo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50';
+    const filas = lista.map(v => {
+      const etiqueta = v.origen === 'web' ? 'Web' : `Versión ${v.n}`;
+      const marca = v.id === defecto ? ' · actual' : '';
+      return `<button class="sec" data-id="${esc(v.id)}" style="display:block;width:100%;text-align:left;margin:4px 0">${etiqueta} · ${fmtFecha(v.fecha)} · ${v.datos.personas.length} personas${marca}</button>`;
+    }).join('');
+    fondo.innerHTML = `<div style="background:#fff;border-radius:10px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto"><p style="margin:0 0 8px;font-size:14px">${esc(titulo)}</p>${filas || '<p>No hay versiones.</p>'}<div style="text-align:right;margin-top:10px"><button class="sec" data-cancel="1">Cancelar</button></div></div>`;
+    fondo.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      fondo.remove();
+      resolve(b.dataset.cancel ? null : (lista.find(v => v.id === b.dataset.id) || null));
+    });
+    document.body.appendChild(fondo);
+  });
+}
 
 function pedirClaveSync(motivo) {
   return new Promise(resolve => {
@@ -982,54 +1036,71 @@ async function obtenerClave(motivo) {
   return c;
 }
 
-// Sube la copia actual. Si no hay conexión, queda pendiente para la próxima vez.
+// Subir: eliges una versión local y se sube a la web como nueva versión.
 async function subir() {
-  const clave = leerLS(CLAVE_SYNC);
-  if (!clave) { estadoSync('Solo en este navegador (sin clave)', true); return; }
-  if (subiendo) return;
-  subiendo = true;
-  const v = version;
-  estadoSync('Guardando…');
-  try {
-    const r = await fetch(URL_SYNC, { method: 'POST', body: JSON.stringify({ clave, datos: estado }) });
-    const d = await r.json();
-    if (d.error) { escribirLS(CLAVE_SYNC, null); estadoSync('Clave incorrecta', true); return; }
-    if (v === version) { escribirLS(PENDIENTE, null); estadoSync('Sincronizado'); }
-    else { subiendo = false; return subir(); } // hubo cambios mientras se subía
-  } catch (e) {
-    escribirLS(PENDIENTE, '1');
-    estadoSync('Sin conexión: se guardará al volver', true);
-  } finally { subiendo = false; }
+  if (hayCambios()) guardarVersion(true); // los cambios pendientes quedan como versión
+  const lista = historial().slice().reverse();
+  const elegida = await elegirVersion('Elige la versión que quieres subir a la web.', lista, leerLS(ACTUAL));
+  if (!elegida) return;
+  const clave = await obtenerClave('Escribe la clave compartida para subir.');
+  if (!clave) return;
+  const enviar = async forzar => {
+    const base = leerLS(BASE);
+    const r = await fetch(URL_SYNC, {
+      method: 'POST',
+      body: JSON.stringify({ clave, base: base ? Number(base) : null, forzar, datos: elegida.datos })
+    });
+    return r.json();
+  };
+  let d;
+  try { d = await enviar(false); }
+  catch (e) { return toast('Sin conexión. Tu versión sigue guardada en este navegador.'); }
+  if (d.error) { escribirLS(CLAVE_SYNC, null); return toast('Clave incorrecta.'); }
+  if (d.conflicto) {
+    const ok = await confirmar('La web tiene una versión más reciente que la última que trajiste. Puedes traerla con "Traer" antes. Si subes igualmente, la versión de la web se conserva en su historial. ¿Subir de todos modos?');
+    if (!ok) return;
+    try { d = await enviar(true); }
+    catch (e) { return toast('Sin conexión. Tu versión sigue guardada en este navegador.'); }
+    if (d.error) { escribirLS(CLAVE_SYNC, null); return toast('Clave incorrecta.'); }
+  }
+  escribirLS(BASE, String(d.id));
+  actualizarEstado();
+  toast('Versión subida a la web.');
 }
 
-// Al abrir: si quedó algo sin subir, se sube; si no, se cargan los datos de la hoja
-async function arranque() {
-  const clave = await obtenerClave('Escribe la clave compartida para sincronizar los datos.');
-  if (!clave) return estadoSync('Solo en este navegador (sin clave)', true);
-  if (leerLS(PENDIENTE) === '1') return subir();
+// Traer: eliges una versión de la web y se guarda en este navegador como versión nueva.
+async function traer() {
+  if (hayCambios()) guardarVersion(true); // nunca se pierden cambios pendientes
+  const clave = await obtenerClave('Escribe la clave compartida para traer datos.');
+  if (!clave) return;
+  let d;
   try {
     const r = await fetch(`${URL_SYNC}?clave=${encodeURIComponent(clave)}`);
-    const d = await r.json();
-    if (d.error) { escribirLS(CLAVE_SYNC, null); return estadoSync('Clave incorrecta', true); }
-    if (d.datos) {
-      estado = normalizar(d.datos);
-      escribirLS(CLAVE, JSON.stringify(estado));
-      render();
-      estadoSync('Sincronizado');
-    } else {
-      subir(); // la hoja estaba vacía: se sube lo que hay en este navegador
-    }
-  } catch (e) {
-    estadoSync('Sin conexión: datos de este navegador', true);
-  }
+    d = await r.json();
+  } catch (e) { return toast('Sin conexión. Tus datos siguen en este navegador.'); }
+  if (d.error) { escribirLS(CLAVE_SYNC, null); return toast('Clave incorrecta.'); }
+  const webs = (d.versiones || []).map(v => ({
+    id: String(v.id), origen: 'web', fecha: new Date(Number(v.id)).toISOString(), datos: v.datos, n: null
+  }));
+  if (!webs.length) return toast('La web está vacía. Usa "Subir" para enviar tus datos.');
+  const elegida = await elegirVersion('Elige la versión de la web que quieres traer.', webs.slice().reverse(), leerLS(BASE));
+  if (!elegida) return;
+  escribirLS(BASE, elegida.id);
+  const nuevo = normalizar(JSON.parse(JSON.stringify(elegida.datos)));
+  if (JSON.stringify(nuevo) === JSON.stringify(estado)) { actualizarEstado(); return toast('Ya tienes esa versión.'); }
+  estado = nuevo;
+  guardarVersion(true, 'web', elegida.id);
+  try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {}
+  render();
+  toast('Versión de la web traída a este navegador.');
 }
-window.addEventListener('online', () => { if (leerLS(PENDIENTE) === '1') subir(); });
 
 // Al cargar, en móvil el panel de alta empieza plegado (después lo controla el usuario)
 if (window.matchMedia('(max-width: 800px)').matches) $('seccionForm').open = false;
 poblarPareja(null);
 render();
-arranque();
+if (!historial().length) guardarVersion(true);
+actualizarEstado();
 </script>
 </body>
 </html>
