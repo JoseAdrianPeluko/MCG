@@ -318,7 +318,7 @@ function cargar() {
       if (d && Array.isArray(d.personas)) return normalizar(d);
     } catch (e) {}
   }
-  return { tablas: Array.from({ length: 8 }, nuevaMesa), personas: [] };
+  return sanear({ tablas: Array.from({ length: 8 }, nuevaMesa), personas: [] });
 }
 let estado = cargar();
 let idEditando = null;
