@@ -22,17 +22,10 @@
   main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; padding: 16px; align-items: start; }
   main > div, main > section { min-width: 0; }
   @media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px; } }
-  /* Cabecera: en escritorio, los botones van en línea. En móvil, solo "Mesas" y un menú */
-  .acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  #btnMenu { display: none; }
   @media (max-width: 800px) {
     header { padding: 10px 12px; gap: 8px; }
     header h1 { width: 100%; }
     .barra { width: 100%; gap: 8px; }
-    #btnMenu { display: inline-block; padding: 8px 12px; font-size: 14px; }
-    .acciones { display: none; width: 100%; flex-direction: column; align-items: stretch; }
-    .acciones.abierto { display: flex; }
-    .acciones button { padding: 10px; font-size: 14px; }
   }
   section { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 14px; }
   h2 { font-size: 15px; margin: 0 0 10px; }
@@ -91,6 +84,9 @@
   #seccionForm > summary { font-size: 15px; font-weight: 600; cursor: pointer; }
   #seccionForm[open] > summary { margin-bottom: 10px; }
 
+  /* Botones de icono de ancho fijo: no se desplazan al cambiar de icono */
+  #btnVista, #btnAnadirMesa { width: 40px; padding: 4px 0; text-align: center; }
+
   /* Vista visual de mesas */
   .vis-grid { display: none; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
   .vis-card { border: 3px solid var(--borde); border-radius: 12px; padding: 8px; background: #fff; min-width: 0; }
@@ -125,6 +121,13 @@
   .campo label { margin-top: 0; }
   .campo { margin-top: 6px; }
   .btn-mini { padding: 0 6px; font-size: 12px; margin-left: 4px; }
+  .acomp { border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin: 6px 0; background: #f8fafc; }
+  .acomp > .campo:first-child { margin-top: 0; }
+  .acomp > #fBloqueNueva { margin-top: 8px; }
+  .caja-form { border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; background: #f8fafc; }
+  .caja-form .acomp { background: #fff; }
+  .form-fila.checks label { display: flex; align-items: center; gap: 6px; margin: 0; }
+  .form-fila.checks input[type="checkbox"] { margin: 0; }
 </style>
 </head>
 <body>
@@ -133,20 +136,11 @@
   <div class="barra">
     <span id="resumen" style="font-size:13px"></span>
     <span id="estadoSync" style="font-size:12px"></span>
-    <button class="sec" onclick="guardarVersion(false)" title="Guardar una versión en este navegador">💾 Guardar</button>
+    <button class="sec" onclick="verVersiones()" title="Ver y elegir versiones guardadas en este navegador">🕑 Versiones</button>
     <button class="sec" onclick="subir()" title="Subir una versión a la web">⬆ Subir</button>
     <button class="sec" onclick="traer()" title="Traer una versión de la web">⬇ Traer</button>
-    <label style="margin:0;color:#fff;font-size:13px">Mesas:
-      <input type="number" id="nMesas" min="1" max="60" onchange="cambiarMesas(this.value)">
-    </label>
-    <button class="sec" id="btnMenu" onclick="alternarMenu()">☰ Menú</button>
-    <div class="acciones" id="acciones">
-      <button class="sec" onclick="exportar()">Exportar</button>
-      <button class="sec" onclick="compartirListado()">Compartir listado</button>
-      <button class="sec" onclick="document.getElementById('importar').click()">Importar</button>
-      <input type="file" id="importar" accept=".json" style="display:none" onchange="importarArchivo(this)">
-      <button class="peligro" id="btnVaciar" onclick="vaciarTodo()">Vaciar todo</button>
-    </div>
+    <button class="sec" onclick="compartirListado()" title="Copiar el listado de personas y mesas">Compartir listado</button>
+    <input type="file" id="importar" accept=".json" style="display:none" onchange="importarArchivo(this)">
   </div>
 </header>
 
@@ -155,6 +149,7 @@
     <details id="seccionForm" open>
       <summary><span id="fTitulo">Dar de alta</span></summary>
       <div class="form-cuerpo">
+      <div class="caja-form">
         <div class="form-fila">
           <div class="campo"><label>Nombre</label><input type="text" id="fNombre" placeholder="Ana"></div>
           <div class="campo"><label>Apellidos</label><input type="text" id="fApellidos" placeholder="García López"></div>
@@ -177,14 +172,16 @@
             </select>
           </div>
         </div>
+        <div class="campo"><label>Alergias, intolerancias y notas</label><input type="text" id="fNotas" placeholder="Frutos secos, sin gluten, vegano…"></div>
         <div class="form-fila checks">
           <label><input type="checkbox" id="fPolivalente" style="width:auto"> Polivalente</label>
           <label><input type="checkbox" id="fPagado" style="width:auto"> Ha pagado</label>
         </div>
-        <div class="campo"><label>Pareja</label><select id="fPareja" onchange="cambioPareja()"></select></div>
+        <div class="acomp">
+        <div class="campo"><label>Acompañante</label><select id="fPareja" onchange="cambioPareja()"></select></div>
         <div id="fBloqueNueva" style="display:none">
           <div class="form-fila">
-            <div class="campo"><label>Nombre (nueva persona)</label><input type="text" id="fNombrePareja" placeholder="Luis"></div>
+            <div class="campo"><label>Nombre</label><input type="text" id="fNombrePareja" placeholder="Luis"></div>
             <div class="campo"><label>Apellidos</label><input type="text" id="fApellidosPareja" placeholder="Pérez"></div>
           </div>
           <div class="form-fila">
@@ -209,13 +206,15 @@
             <label><input type="checkbox" id="fPolivalentePareja" style="width:auto"> Polivalente</label>
             <label><input type="checkbox" id="fPagadoPareja" style="width:auto"> Ha pagado</label>
           </div>
+          <div class="campo"><label>Alergias, intolerancias y notas</label><input type="text" id="fNotasPareja" placeholder="Frutos secos, sin gluten, vegano…"></div>
         </div>
-        <div class="campo"><label>Notas (opcional)</label><input type="text" id="fNotas" placeholder="Sin gluten, etc."></div>
+        </div>
         <div class="fila">
           <button id="fGuardar" onclick="guardarForm()">Añadir</button>
           <button class="sec" id="fCancelar" onclick="resetForm()" style="display:none">Cancelar</button>
           <button class="peligro" id="fEliminar" onclick="eliminarEditando()" style="display:none">Eliminar</button>
         </div>
+      </div>
       </div>
     </details>
 
@@ -232,6 +231,7 @@
         <option value="Avanzado">Avanzado</option>
         <option value="Externo">Externo</option>
       </select>
+      <button class="sec" id="btnAnadirMesa" title="Añadir mesa" onclick="anadirMesa()">➕</button>
       <button class="sec" id="btnVista" title="Vista visual" onclick="alternarVista()">👁</button>
     </div>
     <div class="grid" id="mesas"></div>
@@ -248,6 +248,7 @@
     <div id="dialogoClaveBox" style="display:none;margin-top:10px"><input type="password" id="dialogoClave" placeholder="Clave compartida" style="width:100%"></div>
     <div class="botones">
       <button class="sec" id="dialogoVaciar" title="Vaciar: pasa las personas a Sin mesa" style="display:none">🧹</button><button class="sec" id="dialogoEliminar" title="Eliminar las personas de la mesa" style="display:none;color:#c53030">🗑️</button>
+      <button class="sec" id="dialogoQuitar" title="Quitar la mesa (sus personas pasan a Sin mesa)" style="display:none">➖</button>
       <button class="sec" id="dialogoNo">Cancelar</button>
       <button id="dialogoSi">Confirmar</button>
     </div>
@@ -318,7 +319,7 @@ function cargar() {
       if (d && Array.isArray(d.personas)) return normalizar(d);
     } catch (e) {}
   }
-  return sanear({ tablas: Array.from({ length: 8 }, nuevaMesa), personas: [] });
+  return sanear({ tablas: [], personas: [] });
 }
 let estado = cargar();
 let idEditando = null;
@@ -327,6 +328,7 @@ let vistaVisual = false;
 function guardar() {
   estado = sanear(estado);
   try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {}
+  guardarVersion();
   render();
   actualizarEstado();
 }
@@ -339,7 +341,7 @@ function textoListado() {
     const { orden } = ordenarMesa(t);
     const nivel = nivelDeMesa(orden);
     lineas.push(`${etiquetaMesa(t)}${nivel ? ' · ' + nivel : ''}${orden.length ? '' : ' · vacía'}`);
-    orden.forEach(p => lineas.push(`- ${completo(p)}${p.menu ? ' (' + p.menu + ')' : ''}`));
+    orden.forEach(p => lineas.push(`- ${completo(p)}${p.menu ? ' (' + p.menu + ')' : ''}${p.notas ? ' · ' + p.notas : ''}`));
     lineas.push('');
   });
   // Totales de personas sentadas, por nivel
@@ -367,25 +369,23 @@ async function compartirListado() {
   }
 }
 
-function alternarMenu() {
-  $('acciones').classList.toggle('abierto');
-}
-
 function toast(msg) {
   const t = $('toast');
   t.textContent = msg; t.style.display = 'block';
   clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 4000);
 }
 // Diálogo de editar mesa. Resuelve { accion: 'guardar' | 'vaciar' | 'eliminar' | 'cancelar', valor }
-function pedirNumeroMesa(valor) {
+function pedirNumeroMesa(valor, nueva) {
   return new Promise(resolve => {
-    $('dialogoTexto').textContent = 'Número de la mesa. Déjalo vacío para usar su posición.';
+    $('dialogoTexto').textContent = nueva ? 'Nueva mesa. Puedes cambiar el número.' : 'Número de la mesa. Déjalo vacío para usar su posición.';
     const entrada = $('dialogoEntrada');
     entrada.value = valor || '';
     entrada.oninput = () => { entrada.value = entrada.value.replace(/\D/g, ''); };
     $('dialogoNumero').style.display = 'flex';
-    $('dialogoVaciar').style.display = '';
-    $('dialogoEliminar').style.display = '';
+    const extra = nueva ? 'none' : '';
+    $('dialogoVaciar').style.display = extra;
+    $('dialogoEliminar').style.display = extra;
+    $('dialogoQuitar').style.display = extra;
     $('dialogo').style.display = 'flex';
     const cerrar = accion => {
       const v = entrada.value.trim();
@@ -393,15 +393,17 @@ function pedirNumeroMesa(valor) {
       $('dialogoNumero').style.display = 'none';
       $('dialogoVaciar').style.display = 'none';
       $('dialogoEliminar').style.display = 'none';
+      $('dialogoQuitar').style.display = 'none';
       entrada.oninput = null;
       $('dialogoSi').onclick = null; $('dialogoNo').onclick = null;
-      $('dialogoVaciar').onclick = null; $('dialogoEliminar').onclick = null;
+      $('dialogoVaciar').onclick = null; $('dialogoEliminar').onclick = null; $('dialogoQuitar').onclick = null;
       resolve({ accion, valor: v });
     };
     $('dialogoSi').onclick = () => cerrar('guardar');
     $('dialogoNo').onclick = () => cerrar('cancelar');
     $('dialogoVaciar').onclick = () => cerrar('vaciar');
     $('dialogoEliminar').onclick = () => cerrar('eliminar');
+    $('dialogoQuitar').onclick = () => cerrar('quitar');
   });
 }
 // Si se cancela la confirmación de vaciar o eliminar, vuelve a abrirse el diálogo de editar
@@ -412,6 +414,7 @@ async function editarNombreMesa(t) {
     if (accion === 'cancelar') return;
     if (accion === 'vaciar') { if (await vaciarMesa(t)) return; valor = nuevoValor; continue; }
     if (accion === 'eliminar') { if (await eliminarMesa(t)) return; valor = nuevoValor; continue; }
+    if (accion === 'quitar') { if (await quitarMesa(t)) return; valor = nuevoValor; continue; }
     // guardar
     if (nuevoValor === '') { delete estado.nombresMesa[t]; guardar(); return; }
     const n = Number(nuevoValor);
@@ -443,6 +446,19 @@ async function eliminarMesa(t) {
   const ids = gente.map(p => p.id);
   estado.personas = estado.personas.filter(p => !ids.includes(p.id));
   estado.personas.forEach(p => { if (ids.includes(p.pareja)) p.pareja = null; });
+  guardar();
+  return true;
+}
+// Quita la mesa. Sus personas pasan a "Sin mesa". Devuelve true si se hizo.
+async function quitarMesa(t) {
+  const n = ocupacion(t);
+  const ok = await confirmar(n
+    ? `¿Quitar ${etiquetaMesa(t)}? Sus ${n} ${n === 1 ? 'persona pasará' : 'personas pasarán'} a "Sin mesa".`
+    : `¿Quitar ${etiquetaMesa(t)}?`);
+  if (!ok) return false;
+  estado.personas.forEach(p => { if (p.mesa === t) p.mesa = null; });
+  estado.tablas = estado.tablas.filter(x => x !== t);
+  delete estado.nombresMesa[t];
   guardar();
   return true;
 }
@@ -493,7 +509,7 @@ function linkPareja(p, o) {
 // ---------- Formulario único: alta y edición ----------
 function poblarPareja(p) {
   const actual = p && p.pareja ? p.pareja : '';
-  let h = '<option value="">Sin pareja</option><option value="nueva">Nueva persona…</option>';
+  let h = '<option value="">Sin acompañante</option><option value="nueva">Nueva persona…</option>';
   // Orden: primero los que no tienen mesa, luego por número de mesa; dentro, por nombre
   estado.personas
     .filter(x => (!p || x.id !== p.id) && (!x.pareja || x.id === actual))
@@ -525,7 +541,8 @@ function leerForm() {
     menu: $('fMenu').value,
     pagado: $('fPagado').checked,
     menuPareja: $('fMenuPareja').value,
-    pagadoPareja: $('fPagadoPareja').checked
+    pagadoPareja: $('fPagadoPareja').checked,
+    notasPareja: $('fNotasPareja').value.trim()
   };
 }
 // Al editar solo se rellena el formulario: no se enfoca ningún campo ni se cambia el panel
@@ -539,6 +556,7 @@ function modoEditar(id) {
   $('fNotas').value = p.notas || '';
   $('fNombrePareja').value = '';
   $('fApellidosPareja').value = '';
+  $('fNotasPareja').value = '';
   $('fNivelPareja').value = 'Medio';
   $('fPolivalente').checked = !!p.polivalente;
   $('fMenu').value = p.menu || '';
@@ -555,7 +573,7 @@ function modoEditar(id) {
 }
 function resetForm() {
   idEditando = null;
-  ['fNombre', 'fApellidos', 'fNotas', 'fNombrePareja', 'fApellidosPareja'].forEach(i => $(i).value = '');
+  ['fNombre', 'fApellidos', 'fNotas', 'fNombrePareja', 'fApellidosPareja', 'fNotasPareja'].forEach(i => $(i).value = '');
   $('fNivel').value = 'Medio';
   $('fNivelPareja').value = 'Medio';
   $('fPolivalente').checked = false;
@@ -573,9 +591,14 @@ function resetForm() {
 function guardarForm() {
   const f = leerForm();
   if (!f.nombre) return toast('Falta el nombre.');
+  if (!f.apellidos) return toast('Faltan los apellidos.');
+  if (f.sel === 'nueva' && !f.nombrePareja) return toast('Falta el nombre del acompañante.');
+  if (f.sel === 'nueva' && !f.apellidosPareja) return toast('Faltan los apellidos del acompañante.');
+  if (f.menu === 'Otro' && !f.notas) { return toast('Si el menú es Otro, escribe en "Alergias, intolerancias y notas" cuál es.'); }
+  if (f.sel === 'nueva' && f.menuPareja === 'Otro' && !f.notasPareja) { return toast('Si el menú de la pareja es Otro, escribe cuál es en su campo de alergias y notas.'); }
   const nuevaPersona = () => ({
-    id: nuevoId(), nombre: f.nombrePareja || 'Pareja de ' + f.nombre, apellidos: f.apellidosPareja,
-    nivel: f.nivelPareja, notas: '', mesa: null, pareja: null,
+    id: nuevoId(), nombre: f.nombrePareja || 'Acompañante de ' + f.nombre, apellidos: f.apellidosPareja,
+    nivel: f.nivelPareja, notas: f.notasPareja, mesa: null, pareja: null,
     polivalente: f.polivalentePareja, menu: f.menuPareja, pagado: f.pagadoPareja
   });
 
@@ -635,67 +658,60 @@ async function eliminarEditando() {
   guardar();
 }
 
-// Cambiar el número de mesas: primero se quitan las vacías.
-// Si hace falta quitar alguna con gente, se pide confirmación.
-async function cambiarMesas(valor) {
-  const n = parseInt(valor, 10);
-  const actual = estado.tablas.length;
-  if (!n || n < 1) { $('nMesas').value = actual; return; }
-  if (n >= actual) {
-    for (let i = actual; i < n; i++) estado.tablas.push(nuevaMesa());
-    return guardar();
-  }
-
-  const quitar = actual - n;
-  const indices = estado.tablas.map((t, i) => i);
-  const vacias = indices.filter(i => ocupacion(estado.tablas[i]) === 0).reverse();
-  const llenas = indices.filter(i => ocupacion(estado.tablas[i]) > 0).reverse();
-  const elegidas = vacias.slice(0, quitar);
-  const forzadas = llenas.slice(0, quitar - elegidas.length);
-
-  const aplicar = () => {
-    const ids = [...elegidas, ...forzadas].map(i => estado.tablas[i]);
-    estado.personas.forEach(p => { if (ids.includes(p.mesa)) p.mesa = null; });
-    estado.tablas = estado.tablas.filter(t => !ids.includes(t));
+// Añadir una mesa: propone el siguiente número y deja cambiarlo antes de crearla
+async function anadirMesa() {
+  const usados = estado.tablas.map(o => Number(estado.nombresMesa[o] || numeroMesa(o)));
+  let valor = String(Math.max(0, ...usados) + 1);
+  while (true) {
+    const { accion, valor: v } = await pedirNumeroMesa(valor, true);
+    if (accion === 'cancelar') return;
+    const n = v === '' ? null : Number(v);
+    if (n !== null && !(n >= 1)) { toast('El número de mesa debe ser 1 o mayor.'); valor = v; continue; }
+    if (n !== null && estado.tablas.some(o => String(estado.nombresMesa[o] || numeroMesa(o)) === String(n))) { toast(`Ya existe la mesa ${n}.`); valor = v; continue; }
+    const id = nuevaMesa();
+    estado.tablas.push(id);
+    if (n !== null) estado.nombresMesa[id] = String(n);
     guardar();
-  };
-
-  if (forzadas.length === 0) return aplicar();
-
-  const nombres = forzadas.map(i => 'Mesa ' + (i + 1)).join(', ');
-  const ok = await confirmar(`¿Quitar también ${nombres}? Sus personas pasarán a "Sin mesa".`);
-  if (ok) aplicar();
-  else $('nMesas').value = actual;
-}
-
-function vaciarTodo() {
-  const b = $('btnVaciar');
-  if (!b.classList.contains('seguro')) {
-    b.classList.add('seguro'); b.textContent = '¿Seguro?';
-    setTimeout(() => { b.classList.remove('seguro'); b.textContent = 'Vaciar todo'; }, 3000);
+    toast(`${etiquetaMesa(id)} añadida.`);
     return;
   }
+}
+
+async function vaciarTodo() {
+  const ok = await confirmar('Se borrarán todas las personas y mesas de este navegador. Antes se guarda una copia en Versiones. ¿Seguro?');
+  if (!ok) return;
+  // Copia de seguridad: si no, la versión de esta hora se sobrescribiría con la app vacía
+  const h = historial();
+  h.push({ id: 'antes de vaciar ' + Date.now(), fecha: new Date().toISOString(), datos: JSON.parse(JSON.stringify(estado)) });
+  while (h.length > MAX_VER) h.shift();
+  guardarHistorial(h);
   estado.personas = [];
+  estado.tablas = [];
+  estado.nombresMesa = {};
   resetForm();
-  b.classList.remove('seguro'); b.textContent = 'Vaciar todo';
   guardar();
+  toast('Todo vaciado. La copia anterior está en Versiones.');
 }
 
 function exportar() {
   const blob = new Blob([JSON.stringify(estado, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'mesas-cena.json';
+  const f = new Date(), pad = n => String(n).padStart(2, '0');
+  a.download = `mesas-cena-${f.getFullYear()}-${pad(f.getMonth() + 1)}-${pad(f.getDate())}-${pad(f.getHours())}${pad(f.getMinutes())}.json`;
   a.click();
 }
-// Importar añade las mesas del archivo al final de las actuales (no borra nada)
+// Importar añade a lo que ya existe (no borra nada). Solo entran las mesas que tienen personas.
 function anadirDatos(d) {
   const mapaMesa = {};
   d.tablas.forEach(t => {
+    if (!d.personas.some(p => p.mesa === t)) return;
     const nueva = nuevaMesa();
     mapaMesa[t] = nueva;
     estado.tablas.push(nueva);
-    if (d.nombresMesa && d.nombresMesa[t]) estado.nombresMesa[nueva] = d.nombresMesa[t];
+    const num = d.nombresMesa && d.nombresMesa[t];
+    const choca = estado.tablas.some(o => o !== nueva && String(estado.nombresMesa[o] || numeroMesa(o)) === String(num));
+    if (num && !choca) estado.nombresMesa[nueva] = num;
   });
   const mapaId = {};
   d.personas.forEach(p => { mapaId[p.id] = nuevoId(); });
@@ -722,10 +738,12 @@ function importarArchivo(input) {
       return toast('Archivo no válido.');
     }
     const nuevo = normalizar(d);
-    const ok = await confirmar(`Se añadirán ${nuevo.personas.length} personas en ${nuevo.tablas.length} mesas nuevas, después de las actuales. ¿Continuar?`);
+    const np = nuevo.personas.length;
+    const nm = nuevo.tablas.filter(t => nuevo.personas.some(p => p.mesa === t)).length;
+    const ok = await confirmar(`Se añadirán ${np} ${np === 1 ? 'persona' : 'personas'} en ${nm} ${nm === 1 ? 'mesa nueva' : 'mesas nuevas'}, después de las actuales. ¿Continuar?`);
     if (!ok) return;
     anadirDatos(nuevo);
-    resetForm(); guardar(); toast(`Importado: ${nuevo.personas.length} personas en ${nuevo.tablas.length} mesas nuevas.`);
+    resetForm(); guardar(); toast(`Importado: ${np} ${np === 1 ? 'persona' : 'personas'} en ${nm} ${nm === 1 ? 'mesa nueva' : 'mesas nuevas'}.`);
   });
 }
 
@@ -852,6 +870,7 @@ const insigniaNivel = nivel => nivel ? `<span class="badge ${nivel.toLowerCase()
 function pintarLista() {
   const cont = $('mesas');
   cont.innerHTML = '';
+  if (!estado.tablas.length) { cont.innerHTML = '<div class="vacio">Aún no hay mesas. Pulsa ➕ para añadir una.</div>'; return; }
   estado.tablas.forEach((t, i) => {
     const { orden, parejas, sueltos } = ordenarMesa(t);
     const filtro = $('filtroNivel').value;
@@ -921,7 +940,6 @@ function pintarVisual() {
 }
 
 function render() {
-  $('nMesas').value = estado.tablas.length;
   const sinMesa = estado.personas.filter(p => !p.mesa).length;
   const pagados = estado.personas.filter(p => p.pagado).length;
   const carne = estado.personas.filter(p => p.menu === 'Carne').length;
@@ -943,70 +961,92 @@ function render() {
 }
 
 // ---------- Versiones y web ----------
-// Trabajas en local. "Guardar" crea una versión en este navegador.
-// "Subir" y "Traer" usan versiones: al pulsar, eliges cuál.
+// Cada cambio guarda la lista en el navegador. Hay una versión por hora: si cambias algo
+// otra vez dentro de la misma hora, se actualiza esa versión.
 const URL_SYNC = 'https://script.google.com/macros/s/AKfycbx4-IIkN4Mfk6iPULwChU_xuaYlqZdSps7fICC6WwJrFwsyp7uRLHBtTtQ44J4yIg/exec';
 const CLAVE_SYNC = 'mcg-clave';
 const HIST = 'mcg-historial';  // versiones guardadas en este navegador
-const ACTUAL = 'mcg-actual';   // id de la versión en la que se trabaja
+const ACTUAL = 'mcg-actual';   // id de la versión con la que se trabaja
 const BASE = 'mcg-base';       // id de la versión de la web con la que se sincronizó por última vez
-const MAX_VER = 30;
+const MAX_VER = 72;
 
 const leerLS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const escribirLS = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 function historial() { try { return JSON.parse(leerLS(HIST)) || []; } catch (e) { return []; } }
 function guardarHistorial(h) { escribirLS(HIST, JSON.stringify(h)); }
-function versionActual() { return historial().find(v => v.id === leerLS(ACTUAL)) || null; }
-function hayCambios() {
-  const v = versionActual();
-  return !v || JSON.stringify(v.datos) !== JSON.stringify(estado);
-}
 const fmtFecha = iso => new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+// Identificador de la hora actual: "2026-12-26 01h"
+function claveHora() {
+  const f = new Date(), p = n => String(n).padStart(2, '0');
+  return `${f.getFullYear()}-${p(f.getMonth() + 1)}-${p(f.getDate())} ${p(f.getHours())}h`;
+}
 
 function actualizarEstado(txt) {
   if (txt) { $('estadoSync').textContent = txt; return; }
-  const v = versionActual();
-  $('estadoSync').textContent = !v ? 'Sin versiones' : `Versión ${v.n}` + (hayCambios() ? ' · cambios sin guardar' : ' · guardada');
+  const id = leerLS(ACTUAL);
+  $('estadoSync').textContent = id ? `Guardado automáticamente · ${id}` : 'Guardado automáticamente';
 }
 
-// Crea una versión local con los datos actuales. Si no hay cambios, no crea nada.
-function guardarVersion(silencioso, origen = 'local', webId = null) {
-  const actual = versionActual();
-  if (actual && JSON.stringify(actual.datos) === JSON.stringify(estado)) {
-    if (!silencioso) toast('No hay cambios desde la última versión.');
-    return actual;
-  }
+// Crea o actualiza la versión de esta hora con el estado actual
+function guardarVersion() {
+  const hora = claveHora();
+  const actual = leerLS(ACTUAL);
+  // Si se trabaja desde la versión de esta hora, se actualiza. Si se trabaja desde otra
+  // versión (por ejemplo, una antigua abierta con Versiones), se crea una entrada nueva
+  // para no sobrescribir la de esta hora.
+  const id = !actual || actual.startsWith(hora) ? (actual || hora) : `${hora} (${Date.now().toString(36).slice(-4)})`;
   const h = historial();
-  const n = h.length ? Math.max(...h.map(v => v.n)) + 1 : 1;
-  const v = { id: String(Date.now()), n, origen, webId, fecha: new Date().toISOString(), datos: JSON.parse(JSON.stringify(estado)) };
-  h.push(v);
-  while (h.length > MAX_VER) h.shift();
+  const entrada = { id, fecha: new Date().toISOString(), datos: JSON.parse(JSON.stringify(estado)) };
+  const i = h.findIndex(v => v.id === id);
+  if (i >= 0) h[i] = entrada;
+  else { h.push(entrada); while (h.length > MAX_VER) h.shift(); }
   guardarHistorial(h);
-  escribirLS(ACTUAL, v.id);
-  actualizarEstado();
-  if (!silencioso) toast(`Versión ${n} guardada.`);
-  return v;
+  escribirLS(ACTUAL, id);
 }
 
 // Ventana para elegir una versión de la lista. Devuelve la versión elegida o null.
-function elegirVersion(titulo, lista, defecto) {
+function elegirVersion(titulo, lista, defecto, acciones = [], subtitulo = '') {
   return new Promise(resolve => {
     const fondo = document.createElement('div');
     fondo.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50';
     const filas = lista.map(v => {
-      const etiqueta = v.origen === 'web' ? 'Web' : `Versión ${v.n}`;
-      const marca = v.id === defecto ? ' · actual' : '';
-      return `<button class="sec" data-id="${esc(v.id)}" style="display:block;width:100%;text-align:left;margin:4px 0">${etiqueta} · ${fmtFecha(v.fecha)} · ${v.datos.personas.length} personas${marca}</button>`;
+      const etiqueta = v.origen === 'web' ? 'Web' : 'Local';
+      const marca = v.id === defecto ? ' · en uso' : '';
+      return `<button class="sec" data-id="${esc(v.id)}" style="display:block;width:100%;text-align:left;margin:4px 0">${etiqueta} · ${esc(v.id.length > 16 ? fmtFecha(v.fecha) : v.id)} · ${v.datos.personas.length} personas${marca}</button>`;
     }).join('');
-    fondo.innerHTML = `<div style="background:#fff;border-radius:10px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto"><p style="margin:0 0 8px;font-size:14px">${esc(titulo)}</p>${filas || '<p>No hay versiones.</p>'}<div style="text-align:right;margin-top:10px"><button class="sec" data-cancel="1">Cancelar</button></div></div>`;
+    const botonesAccion = acciones.map((a, i) => `<button class="sec" data-accion="${i}" style="white-space:nowrap;padding:6px 8px;font-size:13px;${a.peligro ? 'color:#c53030;' : ''}">${esc(a.texto)}</button>`).join('');
+    const botonCancelar = '<button class="sec" data-cancel="1">Cancelar</button>';
+    const fila = acciones.length
+      ? `<div style="border-top:1px solid #e2e8f0;margin-top:12px;padding-top:10px"><div style="display:flex;flex-wrap:nowrap;gap:6px;justify-content:space-between">${botonesAccion}${botonCancelar}</div></div>`
+      : `<div style="text-align:right;margin-top:10px">${botonCancelar}</div>`;
+    fondo.innerHTML = `<div style="background:#fff;border-radius:10px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto"><p style="margin:0 0 8px;font-size:14px"><strong>${esc(titulo)}</strong>${subtitulo ? `<br><span style="color:#555">${esc(subtitulo)}</span>` : ''}</p>${filas || '<p>No hay versiones.</p>'}${fila}</div>`;
     fondo.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
       fondo.remove();
+      if (b.dataset.accion !== undefined) { resolve(null); acciones[Number(b.dataset.accion)].fn(); return; }
       resolve(b.dataset.cancel ? null : (lista.find(v => v.id === b.dataset.id) || null));
     });
     document.body.appendChild(fondo);
   });
+}
+
+// Versiones: elegir con cuál seguir trabajando. Lo que había ya está guardado en su hora.
+async function verVersiones() {
+  const lista = historial().slice().reverse();
+  const acciones = [
+    { texto: 'Exportar', fn: () => exportar() },
+    { texto: 'Importar', fn: () => $('importar').click() },
+    { texto: 'Vaciar todo', peligro: true, fn: () => vaciarTodo() }
+  ];
+  const elegida = await elegirVersion('Elige la versión local con la que quieres seguir trabajando.', lista, leerLS(ACTUAL), acciones);
+  if (!elegida) return;
+  estado = normalizar(JSON.parse(JSON.stringify(elegida.datos)));
+  escribirLS(CLAVE, JSON.stringify(estado));
+  escribirLS(ACTUAL, elegida.id);
+  render();
+  actualizarEstado();
+  toast('Versión abierta.');
 }
 
 function pedirClaveSync(motivo) {
@@ -1036,41 +1076,36 @@ async function obtenerClave(motivo) {
   return c;
 }
 
-// Subir: eliges una versión local y se sube a la web como nueva versión.
+// Subir: envía la versión que estás usando a la web.
 async function subir() {
-  if (hayCambios()) guardarVersion(true); // los cambios pendientes quedan como versión
-  const lista = historial().slice().reverse();
-  const elegida = await elegirVersion('Elige la versión que quieres subir a la web.', lista, leerLS(ACTUAL));
-  if (!elegida) return;
   const clave = await obtenerClave('Escribe la clave compartida para subir.');
   if (!clave) return;
   const enviar = async forzar => {
     const base = leerLS(BASE);
     const r = await fetch(URL_SYNC, {
       method: 'POST',
-      body: JSON.stringify({ clave, base: base ? Number(base) : null, forzar, datos: elegida.datos })
+      body: JSON.stringify({ clave, base: base ? Number(base) : null, forzar, datos: estado })
     });
     return r.json();
   };
   let d;
   try { d = await enviar(false); }
-  catch (e) { return toast('Sin conexión. Tu versión sigue guardada en este navegador.'); }
+  catch (e) { return toast('Sin conexión. Tus datos siguen guardados en este navegador.'); }
   if (d.error) { escribirLS(CLAVE_SYNC, null); return toast('Clave incorrecta.'); }
   if (d.conflicto) {
     const ok = await confirmar('La web tiene una versión más reciente que la última que trajiste. Puedes traerla con "Traer" antes. Si subes igualmente, la versión de la web se conserva en su historial. ¿Subir de todos modos?');
     if (!ok) return;
     try { d = await enviar(true); }
-    catch (e) { return toast('Sin conexión. Tu versión sigue guardada en este navegador.'); }
+    catch (e) { return toast('Sin conexión. Tus datos siguen guardados en este navegador.'); }
     if (d.error) { escribirLS(CLAVE_SYNC, null); return toast('Clave incorrecta.'); }
   }
   escribirLS(BASE, String(d.id));
-  actualizarEstado();
-  toast('Versión subida a la web.');
+  toast('Datos subidos a la web.');
 }
 
-// Traer: eliges una versión de la web y se guarda en este navegador como versión nueva.
+// Traer: elige una versión de la web y reemplaza los datos de este navegador.
+// Antes, tu versión actual se guarda aparte para no perderla.
 async function traer() {
-  if (hayCambios()) guardarVersion(true); // nunca se pierden cambios pendientes
   const clave = await obtenerClave('Escribe la clave compartida para traer datos.');
   if (!clave) return;
   let d;
@@ -1080,26 +1115,34 @@ async function traer() {
   } catch (e) { return toast('Sin conexión. Tus datos siguen en este navegador.'); }
   if (d.error) { escribirLS(CLAVE_SYNC, null); return toast('Clave incorrecta.'); }
   const webs = (d.versiones || []).map(v => ({
-    id: String(v.id), origen: 'web', fecha: new Date(Number(v.id)).toISOString(), datos: v.datos, n: null
+    id: String(v.id), origen: 'web', fecha: new Date(Number(v.id)).toISOString(), datos: v.datos
   }));
   if (!webs.length) return toast('La web está vacía. Usa "Subir" para enviar tus datos.');
   const elegida = await elegirVersion('Elige la versión de la web que quieres traer.', webs.slice().reverse(), leerLS(BASE));
   if (!elegida) return;
-  escribirLS(BASE, elegida.id);
   const nuevo = normalizar(JSON.parse(JSON.stringify(elegida.datos)));
-  if (JSON.stringify(nuevo) === JSON.stringify(estado)) { actualizarEstado(); return toast('Ya tienes esa versión.'); }
+  if (JSON.stringify(nuevo) === JSON.stringify(estado)) {
+    escribirLS(BASE, elegida.id);
+    return toast('Ya tienes esa versión.');
+  }
+  const ok = await confirmar('Se reemplazarán los datos de este navegador por los de la web. Tu versión actual queda guardada en "Versiones".');
+  if (!ok) return;
+  // Copia de seguridad de la versión actual antes de reemplazarla
+  const h = historial();
+  h.push({ id: 'antes de traer ' + Date.now(), fecha: new Date().toISOString(), datos: JSON.parse(JSON.stringify(estado)) });
+  while (h.length > MAX_VER) h.shift();
+  guardarHistorial(h);
   estado = nuevo;
-  guardarVersion(true, 'web', elegida.id);
-  try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {}
-  render();
-  toast('Versión de la web traída a este navegador.');
+  escribirLS(BASE, elegida.id);
+  guardar();
+  toast('Datos traídos de la web.');
 }
 
 // Al cargar, en móvil el panel de alta empieza plegado (después lo controla el usuario)
 if (window.matchMedia('(max-width: 800px)').matches) $('seccionForm').open = false;
 poblarPareja(null);
 render();
-if (!historial().length) guardarVersion(true);
+guardarVersion();
 actualizarEstado();
 </script>
 </body>
