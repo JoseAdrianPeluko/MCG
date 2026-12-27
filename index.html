@@ -47,6 +47,7 @@
   .mesa.naranja { border-color: var(--amarillo); }
   .mesa.verde { border-color: var(--verde); }
   .mesa.rojo { border-color: var(--rojo); }
+  .mesa.dorado { background: #fdf6e3; }
   .mesa h3 { margin: 0 0 6px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
   .contador { font-size: 15px; font-weight: 600; }
   .mesa h3 .der, .vis-card h3 .der { display: flex; align-items: center; gap: 8px; }
@@ -54,6 +55,8 @@
   .miembro { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--borde); font-size: 14px; gap: 6px; min-width: 0; }
   .miembro:last-child { border-bottom: 0; }
   .miembro .nom { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .nom.listo, .vis-asiento.listo { font-weight: 700; }
+  .revisar { font-weight: 700; }
   .miembro .acc { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
   .miembro .acc .badge { margin: 0; }
   .miembro .acc button { min-width: 30px; min-height: 30px; padding: 4px 8px; font-size: 14px; }
@@ -92,6 +95,7 @@
   .vis-card.naranja { border-color: var(--amarillo); }
   .vis-card.verde { border-color: var(--verde); }
   .vis-card.rojo { border-color: var(--rojo); }
+  .vis-card.dorado { background: #fdf6e3; }
   .vis-card h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; }
   .vis-mesa { position: relative; width: 100%; max-width: 280px; aspect-ratio: 1 / 1; margin: 0 auto; }
   .vis-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -785,7 +789,7 @@ const marcasHtml = p => `<span class="marca-menu">${marcaMenuIcono(p)}</span>${m
 
 function filaPersona(p) {
   return `<div class="miembro">
-    <span class="nom">${esc(p.nombre)}${marcaPoli(p)}${marcasHtml(p)}</span>
+    <span class="nom${listo(p) ? ' listo' : ''}">${esc(p.nombre)}${marcaOtro(p)}${marcaPoli(p)}${marcasHtml(p)}</span>
     <span class="acc">
       <span class="badge ${p.nivel.toLowerCase()}">${p.nivel}</span>
       <button class="sec" title="Editar" onclick="modoEditar('${p.id}')">✎</button>
@@ -799,7 +803,7 @@ function filaSinMesa(p) {
   const pareja = p.pareja ? buscar(p.pareja) : null;
   const tam = pareja ? 2 : 1;
   return `<div class="miembro sm" title="${esc(p.notas || '')}">
-    <span class="nom">${esc(p.nombre)}${pareja ? ' <span class="pareja-tag">♥</span>' : ''}${marcaPoli(p)}${marcasHtml(p)}</span>
+    <span class="nom${listo(p) ? ' listo' : ''}">${esc(p.nombre)}${marcaOtro(p)}${pareja ? ' <span class="pareja-tag">♥</span>' : ''}${marcaPoli(p)}${marcasHtml(p)}</span>
     <span class="acc">
       <span class="badge ${p.nivel.toLowerCase()}">${p.nivel}</span>
       <select onchange="asignar('${p.id}', this.value || null)">${opcionesMesa(tam)}</select>
@@ -813,6 +817,20 @@ function colorMesa(n) {
   if (n === 10) return 'verde';
   if (n > 0) return 'naranja';
   return '';
+}
+
+// Persona confirmada: ha pagado, tiene menú y, si es "Otro", notas (intolerancias, etc.)
+function listo(p) {
+  return !!p.pagado && ['Carne', 'Pescado', 'Otro'].includes(p.menu) && (p.menu !== 'Otro' || (p.notas || '').trim() !== '');
+}
+// Aviso de revisión: menú "Otro" con notas. Se marca con * para revisar a mano las notas
+function marcaOtro(p) {
+  return p.menu === 'Otro' && (p.notas || '').trim() !== '' ? '<span class="revisar" title="Menú Otro: revisar las notas">*</span>' : '';
+}
+// Mesa validada: entre 10 y 11 personas (CAP), y todas confirmadas
+function mesaConfirmada(t) {
+  const gente = estado.personas.filter(p => p.mesa === t);
+  return gente.length >= 10 && gente.length <= CAP && gente.every(listo);
 }
 
 // Contenido de "Sin mesa": mismo formato que una mesa (título, contador y filas)
@@ -866,7 +884,7 @@ function pintarLista() {
     if (!n) lista = '<div class="vacio">Mesa vacía</div>';
 
     cont.insertAdjacentHTML('beforeend', `
-      <div class="mesa ${colorMesa(n)}">
+      <div class="mesa ${colorMesa(n)}${mesaConfirmada(t) ? ' dorado' : ''}">
         <h3><span class="izq">${esc(etiquetaMesa(t))} ${insigniaNivel(nivelDeMesa(orden))}<button class="sec btn-mini" title="Editar mesa" onclick="editarNombreMesa('${t}')">✎</button></span><span class="contador">${n}</span></h3>
         ${lista}
       </div>`);
@@ -905,14 +923,14 @@ function pintarVisual() {
       const p = orden[k];
       if (p) {
         const enPareja = p.pareja ? ' enpareja' : '';
-        asientos += `<div class="vis-asiento ${p.nivel.toLowerCase()}${enPareja}" style="${estilo}" title="${esc(completo(p))} (${p.nivel}) · pulsa para editar" onclick="modoEditar('${p.id}')">${esc(etiqueta(p.nombre))}</div>`;
+        asientos += `<div class="vis-asiento ${p.nivel.toLowerCase()}${enPareja}${listo(p) ? ' listo' : ''}" style="${estilo}" title="${esc(completo(p))} (${p.nivel}) · pulsa para editar" onclick="modoEditar('${p.id}')">${esc(etiqueta(p.nombre))}${p.menu === 'Otro' && (p.notas || '').trim() !== '' ? '<span class="revisar">*</span>' : ''}</div>`;
       } else {
         asientos += `<div class="vis-asiento libre" style="${estilo}"></div>`;
       }
     }
 
     cont.insertAdjacentHTML('beforeend', `
-      <div class="vis-card ${colorMesa(n)}">
+      <div class="vis-card ${colorMesa(n)}${mesaConfirmada(t) ? ' dorado' : ''}">
         <h3><span class="izq">${esc(etiquetaMesa(t))} <button class="sec btn-mini" title="Editar mesa" onclick="editarNombreMesa('${t}')">✎</button></span><span class="contador">${n}/${CAP}</span></h3>
         <div class="vis-mesa">
           <svg class="vis-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${lineas}</svg>
